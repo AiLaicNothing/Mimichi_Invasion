@@ -38,4 +38,3 @@ public class InsertScore_Controller : MonoBehaviour
         }
     }
 }
-}

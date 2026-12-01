@@ -114,6 +114,9 @@ public abstract class Enemy : MonoBehaviour, IDamageable
 
         Collider col = GetComponent<Collider>();
         feetOffset = col != null ? transform.position.y - col.bounds.min.y : 0f;
+
+        // Hidden when outside the player's vision cone / behind walls.
+        if (!TryGetComponent(out Vision_Hideable _)) gameObject.AddComponent<Vision_Hideable>();
     }
 
     protected virtual void Start()

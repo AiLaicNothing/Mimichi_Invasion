@@ -100,7 +100,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2013361967481879106}
   - component: {fileID: 4036789172086614261}
-  - component: {fileID: 7445836242202310030}
+  - component: {fileID: 2294605894868866830}
   m_Layer: 17
   m_Name: Pistol
   m_TagString: Untagged
@@ -148,7 +148,7 @@ CapsuleCollider:
   m_Height: 1
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &7445836242202310030
+--- !u!114 &2294605894868866830
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -157,18 +157,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 976651249722212807}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 02210e0354015e64cb7543cfc85b2bd5, type: 3}
+  m_Script: {fileID: 11500000, guid: 85c96261eea9a99438a03f3f514520dc, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BasicShotgun
+  m_EditorClassIdentifier: Assembly-CSharp::BasicPistol
   data: {fileID: 11400000, guid: 84163e21e7510a24aa4b442af11046fd, type: 2}
   firePoint: {fileID: 2263036373230420943}
   dropHeight: 0.3
   idleSpinSpeed: 90
-  pelletCount: 6
-  bulletSpread: 25
-  centerBias: 2
-  minRangePercent: 0.6
-  damageFalloff: 0.6
 --- !u!1 &6504064904812958928
 GameObject:
   m_ObjectHideFlags: 0
