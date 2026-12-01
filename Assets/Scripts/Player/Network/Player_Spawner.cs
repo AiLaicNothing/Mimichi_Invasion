@@ -6,16 +6,15 @@ using UnityEngine.SceneManagement;
 /// <summary>
 /// Spawns one Player per connected client when the game scene is loaded.
 ///
-///  - Multiplayer (host): waits until EVERY client finished loading the scene
-///    (NetworkSceneManager.OnLoadEventCompleted), then spawns each player as their
-///    PlayerObject, owned by that client, at a spawn point.
+///  - Multiplayer: Waits until every client finished loading the scene 
+///  then spawns each player as their PlayerObject, owned by that client, at a spawn point.
+///  
 ///  - Clients: do nothing (players arrive through the network). If the connection is lost
 ///    or the host closes the match, they are sent back to the menu.
+///    
 ///  - Singleplayer (no network running): just instantiates one local player.
-///
-/// The NetworkManager's "Player Prefab" field must stay EMPTY (otherwise players would
-/// spawn in the lobby). The prefab only has to be in the Network Prefabs list.
 /// </summary>
+
 public class Player_Spawner : MonoBehaviour
 {
     [Tooltip("Player prefab (needs a NetworkObject and must be in the Network Prefabs list).")]
@@ -89,7 +88,6 @@ public class Player_Spawner : MonoBehaviour
         }
     }
 
-    // ------------------------------------------------------------------ spawning
 
     private void SpawnOffline()
     {
@@ -108,7 +106,6 @@ public class Player_Spawner : MonoBehaviour
         foreach (ulong id in completed) SpawnFor(id);
     }
 
-    /// <summary>One client (or the host itself) finished loading this scene.</summary>
     private void HandleClientLoaded(ulong clientId, string sceneName, LoadSceneMode mode)
     {
         if (sceneName != gameObject.scene.name) return;

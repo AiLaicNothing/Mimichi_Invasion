@@ -7,14 +7,13 @@ using UnityEngine;
 /// <summary>
 /// Pay with E to get a random weapon. The weapon appears on top of the crate
 /// and ANYONE can pick it up with E. The crate is locked while it opens and while its weapon is
-/// still on top. If nobody takes it within <see cref="ejectDelay"/> seconds, the weapon is thrown
+/// still on top. If nobody takes it within seconds, the weapon is thrown
 /// next to the crate (still up for grabs) and the crate unlocks.
-/// Needs a Collider so Player_Interaction can find it.
 ///
-/// Multiplayer (needs a NetworkObject on the crate):
-///  - The HOST decides everything: one purchase at a time (a second buyer at the same moment is
-///    refunded), which weapon is rolled, where it is thrown, and who picks it up (first E wins).
-///  - Every machine shows the same weapon; when someone picks it up the others' copies vanish.
+/// Multiplayer:
+///  - The HOST decides everything: one purchase at a time, 
+///  which weapon is rolled, where it is thrown, and who picks it up (first E wins).
+///  - Every client shows the same weapon; when someone picks it up the others' copies vanish.
 /// Offline it works the same, locally.
 /// </summary>
 public class Weapon_Crate : NetworkBehaviour, IInteractable, IPickupGate
@@ -55,9 +54,7 @@ public class Weapon_Crate : NetworkBehaviour, IInteractable, IPickupGate
     [SerializeField] private AudioClip buySfx;
     [SerializeField] private AudioClip deniedSfx;
 
-    /// <summary>Fired when the crate is bought (animations, VFX). Fired on every machine.</summary>
     public event Action OnOpened;
-    /// <summary>Fired when an unclaimed weapon is thrown off the crate. Fired on every machine.</summary>
     public event Action OnEjected;
 
     // Replicated (host writes).
@@ -71,10 +68,10 @@ public class Weapon_Crate : NetworkBehaviour, IInteractable, IPickupGate
     // Host / offline bookkeeping.
     private readonly HashSet<int> available = new HashSet<int>();
     private int nextId;
-    private int topId = -1;               // weapon currently sitting on the crate
+    private int topId = -1;               
     private Coroutine hostRoutine;
 
-    private bool purchasePending;         // we paid and are waiting for the host's answer
+    private bool purchasePending;         
     private CrateState offlineState = CrateState.Idle;
 
     private bool Online => IsSpawned;
@@ -111,19 +108,18 @@ public class Weapon_Crate : NetworkBehaviour, IInteractable, IPickupGate
             return;
         }
 
-        // Money is per player (local wallet): we paid, now ask the host for the crate.
+        // Money is per player (local wallet)
         purchasePending = true;
         RequestOpenRpc(currentIndex);
     }
 
-    // ------------------------------------------------------------------ IPickupGate (its weapons)
 
     public bool CanPickup(Weapon weapon, GameObject interactor) =>
         !looseIds.TryGetValue(weapon, out int id) || !pickupRequested.Contains(id);
 
     public bool TryHandlePickup(Weapon weapon, GameObject interactor)
     {
-        if (!looseIds.TryGetValue(weapon, out int id)) return false; // not ours anymore: normal pickup
+        if (!looseIds.TryGetValue(weapon, out int id)) return false; 
 
         if (!Online)
         {
@@ -135,7 +131,6 @@ public class Weapon_Crate : NetworkBehaviour, IInteractable, IPickupGate
         return true;
     }
 
-    // ------------------------------------------------------------------ network lifecycle
 
     public override void OnNetworkDespawn()
     {
@@ -143,7 +138,7 @@ public class Weapon_Crate : NetworkBehaviour, IInteractable, IPickupGate
         hostRoutine = null;
     }
 
-    // ------------------------------------------------------------------ requests (client -> host)
+    // Requests (client -> host)
 
     [Rpc(SendTo.Server)]
     private void RequestOpenRpc(int currentWeaponIndex, RpcParams rpcParams = default)
@@ -175,7 +170,7 @@ public class Weapon_Crate : NetworkBehaviour, IInteractable, IPickupGate
         HostPickup(id, picker);
     }
 
-    // ------------------------------------------------------------------ host / offline logic
+    // Host / Offline logic
 
     private void HostBeginOpen(int currentWeaponIndex, ulong buyer)
     {
@@ -263,7 +258,7 @@ public class Weapon_Crate : NetworkBehaviour, IInteractable, IPickupGate
         else offlineState = state;
     }
 
-    /// <summary>Random spot around the crate, on the ground and not behind a wall.</summary>
+    //Random spot around the crate, on the ground and not behind a wall
     private Vector3 FindLandingPoint()
     {
         Vector3 center = transform.position;
@@ -291,7 +286,7 @@ public class Weapon_Crate : NetworkBehaviour, IInteractable, IPickupGate
         return new Vector3(front.x, center.y, front.z);
     }
 
-    // ------------------------------------------------------------------ host -> clients
+    // Host -> clients
 
     [Rpc(SendTo.SpecifiedInParams)]
     private void PurchaseResultRpc(bool accepted, int refund, RpcParams rpcParams = default)
@@ -347,7 +342,6 @@ public class Weapon_Crate : NetworkBehaviour, IInteractable, IPickupGate
         OnEjected?.Invoke();
     }
 
-    /// <summary>Weapon <paramref name="id"/> was picked up: equip it if it's us, otherwise remove our copy.</summary>
     private void GiveLocal(int id, bool toLocalPlayer)
     {
         pickupRequested.Remove(id);
@@ -365,7 +359,6 @@ public class Weapon_Crate : NetworkBehaviour, IInteractable, IPickupGate
 
     // ------------------------------------------------------------------ rolling
 
-    /// <summary>Index (in weapons) of an entry with the same weapon the player holds, or -1.</summary>
     private int GetCurrentWeaponIndex(GameObject interactor)
     {
         if (!avoidCurrentWeapon || interactor == null || weapons == null) return -1;
@@ -391,7 +384,6 @@ public class Weapon_Crate : NetworkBehaviour, IInteractable, IPickupGate
         return result >= 0 ? result : Roll(null); // only option was the current weapon: allow it
     }
 
-    /// <summary>Weighted random, skipping weapons that use <paramref name="exclude"/> data.</summary>
     private int Roll(Weapon_Data exclude)
     {
         if (weapons == null) return -1;

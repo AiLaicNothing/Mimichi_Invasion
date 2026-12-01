@@ -7,7 +7,6 @@ using UnityEngine;
 /// - Picking up (E) is handled by Player_Interaction -> Weapon.Interact -> Equip. The current one is dropped at the player's feet.
 /// - Left click: shoot toward the cursor (hold for automatic weapons).
 /// - R: reload.
-/// All weapon-specific data (fire point, trail, damage, ammo...) lives on the Weapon itself.
 /// </summary>
 public class Player_Weapons : NetworkBehaviour
 {
@@ -27,7 +26,6 @@ public class Player_Weapons : NetworkBehaviour
 
     public Weapon CurrentWeapon { get; private set; }
 
-    /// <summary>Fired when the equipped weapon changes (null = unarmed). Hook UI here.</summary>
     public event Action<Weapon> OnWeaponChanged;
 
     private Player_InputsReciver inputsReciver;
@@ -69,10 +67,6 @@ public class Player_Weapons : NetworkBehaviour
         if (wantsToShoot) CurrentWeapon.TryShoot(GetShootDirection(), hitMask);
     }
 
-    /// <summary>
-    /// Aim from the muzzle (not the player center) to the cursor, so bullets actually
-    /// pass under the cursor even though the gun is offset to the side.
-    /// </summary>
     private Vector3 GetShootDirection()
     {
         Vector3 fallback = controller != null ? controller.AimDirection : transform.forward;
@@ -115,7 +109,7 @@ public class Player_Weapons : NetworkBehaviour
         OnWeaponChanged?.Invoke(null);
     }
 
-    // ---------- Network: shot visuals ----------
+    // Network: shot visuals 
 
     private void HandleShotFired(Vector3 muzzle, Vector3[] ends)
     {

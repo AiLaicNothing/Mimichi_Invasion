@@ -5,11 +5,6 @@ using Unity.Services.Multiplayer;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Lobby panel: connected players (host marked), free spaces, Start (host only) and Return.
-/// Host Return deletes the match (everyone goes back); client Return just leaves it.
-/// Updates live when players join/leave. Put this on the Lobby panel GameObject.
-/// </summary>
 public class Lobby_Panel : MonoBehaviour
 {
     [SerializeField] private Main_Menu menu;

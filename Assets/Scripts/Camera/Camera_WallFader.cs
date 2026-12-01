@@ -6,17 +6,14 @@ using UnityEngine.SceneManagement;
 /// Fades walls that stand between the isometric camera and the player.
 ///
 /// Every wall renderer is measured against the line player -> camera:
-///  - Only walls on the CAMERA side of the player fade (walls behind the player stay solid).
-///  - The closer a wall is to that line (on screen: the closer it is to covering the player),
-///    the more transparent it gets: fadedAlpha inside revealRadius, back to opaque over revealSoftness.
+///  - Only walls on the CAMERA side of the player fade.
+///  - The closer a wall is to that line the more transparent it gets
 ///
 /// A wall is any MeshRenderer on wallLayers, or whose parent is on wallLayers.
 /// While faded it uses a copy of fadeMaterial ("Mimichi/WallFade") with the original
 /// color/texture, then goes back to its original material.
-///
-/// Put this on the Main Camera (the one with the CinemachineBrain).
 /// </summary>
-[DefaultExecutionOrder(100)]
+
 public class Camera_WallFader : MonoBehaviour
 {
     [Header("References")]
@@ -28,7 +25,7 @@ public class Camera_WallFader : MonoBehaviour
     [SerializeField] private Material fadeMaterial;
 
     [Header("Walls")]
-    [SerializeField] private LayerMask wallLayers = 1 << 9;
+    [SerializeField] private LayerMask wallLayers;
 
     [Header("Fade")]
     [Tooltip("Point on the player that must stay visible (height above the pivot).")]
@@ -124,7 +121,7 @@ public class Camera_WallFader : MonoBehaviour
 
     // ---------- Public ----------
 
-    /// <summary>Find all walls again (call after spawning walls at runtime).</summary>
+    // Find all walls again, call after spawning walls at runtime)
     public void Rescan()
     {
         foreach (Wall w in walls) Restore(w);
@@ -154,7 +151,6 @@ public class Camera_WallFader : MonoBehaviour
 
     /// <summary>
     /// Finds the point of the wall's box closest to the ray player -> camera
-    /// (a few rounds of "closest point on box" / "closest point on ray").
     /// Uses the box in the wall's local space, so rotated walls fit tightly.
     /// </summary>
     private float ComputeTargetAlpha(MeshRenderer r, Vector3 origin, Vector3 dir)
@@ -216,7 +212,7 @@ public class Camera_WallFader : MonoBehaviour
         w.alpha = 1f;
     }
 
-    /// <summary>One fade material per original material, copying its color and texture.</summary>
+    // Fade material per original material, copying its color and texture
     private Material GetFadeMaterial(Material original)
     {
         if (original == null) return fadeMaterial;

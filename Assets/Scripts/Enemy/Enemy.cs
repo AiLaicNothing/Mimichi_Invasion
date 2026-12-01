@@ -16,24 +16,14 @@ using UnityEngine.AI;
 ///   - A client hitting an enemy sends the damage to the host (DamageServerRpc).
 ///   - Offline (Singleplayer, no NetworkManager running) everything runs locally, like before.
 ///
-/// TARGETING (threat score, host only):
-///   Enemies always KNOW where every living player is (no searching in a wave game).
-///   Every retargetInterval each enemy scores every living player and picks the best:
-///     - distance        : closer = better (the main factor)
-///     - line of sight   : bonus if the enemy can see the player
-///     - recent attacker : bonus for whoever hurt this enemy lately (fades over aggroMemory)
-///     - crowding        : penalty if many enemies already chase that player
-///     - stickiness      : bonus for the current target + minimum commit time (no flip-flopping)
-///   All bonuses / penalties are in METERS: lineOfSightBonus = 5 means "as if 5 m closer".
-///   Override ScoreTarget() in a subclass to give an enemy type its own preferences.
-///
-/// Subclasses decide HOW they attack (Attack) and can change WHERE they move
-/// (GetDesiredMoveDirection) or WHEN they can attack (CanAttack).
-///
-/// Flow every frame (host / offline, while alive):
-///   - pick target   -> UpdateTargeting()
-///   - CanAttack()?  -> stop and call Attack() when the cooldown is ready
-///   - otherwise     -> move with GetDesiredMoveDirection()
+/// TARGETING (Is set viascore):
+///   Enemies always know where the players are
+///   Every "X" secs change targets in base of score, decided by
+///     - distance        
+///     - line of sight   
+///     - recent attacker 
+///     - crowding        
+///     - stickiness      
 /// </summary>
 [RequireComponent(typeof(Rigidbody))]
 public abstract class Enemy : NetworkBehaviour, IDamageable
@@ -110,14 +100,10 @@ public abstract class Enemy : NetworkBehaviour, IDamageable
 
     public bool IsDead { get; private set; }
     public float HealthPercent => maxHealth > 0 ? Mathf.Clamp01(currentHealth / maxHealth) : 0f;
-    /// <summary>The player this enemy is chasing (host / offline only; null on clients).</summary>
     public Player_Health CurrentTarget => targetHealth;
-    /// <summary>Client id of the player who landed the killing blow (ulong.MaxValue = unknown / offline).</summary>
     public ulong KillerClientId { get; private set; } = ulong.MaxValue;
 
-    /// <summary>Raised once when this enemy dies, on EVERY machine (Wave_Manager / score / drops).</summary>
     public event Action<Enemy> OnDied;
-    /// <summary>Global version, handy for managers that don't track each enemy. Fired on every machine.</summary>
     public static event Action<Enemy> OnAnyEnemyDied;
 
     protected Rigidbody rb;
@@ -126,13 +112,10 @@ public abstract class Enemy : NetworkBehaviour, IDamageable
     protected Player_Health targetHealth;
 
     protected float attackTimer;
-    /// <summary>True while an attack is playing (wind-up, shooting...). Enemy won't move.</summary>
     protected bool isAttacking;
 
-    /// <summary>True while a scripted movement (dash, knockback...) controls the Rigidbody.</summary>
     protected bool isDashing;
 
-    /// <summary>True while stunned: the enemy doesn't move or turn (set by subclasses).</summary>
     protected bool isStunned;
     public bool IsStunned => isStunned;
 
@@ -146,7 +129,7 @@ public abstract class Enemy : NetworkBehaviour, IDamageable
     private Player_Health lastAttacker;
     private float lastAttackedTime = float.NegativeInfinity;
 
-    /// <summary>How many enemies are chasing each player (host / offline). Used for the crowd penalty.</summary>
+    // How many enemies are chasing each player. Used for the crowd penalty
     private static readonly Dictionary<Player_Health, int> chasersPerPlayer = new Dictionary<Player_Health, int>();
 
     // Network
@@ -159,16 +142,13 @@ public abstract class Enemy : NetworkBehaviour, IDamageable
     private float repathTimer;
     private Vector3 pathDestination;
     private bool hasPath;
-    /// <summary>Distance from the pivot down to the feet (NavMesh points are at floor level).</summary>
+    //Distance from the pivot down to the feet
     private float feetOffset;
 
-    protected float DistanceToTarget =>
-        target == null ? float.MaxValue : FlatDistance(transform.position, target.position);
+    protected float DistanceToTarget =>target == null ? float.MaxValue : FlatDistance(transform.position, target.position);
 
-    /// <summary>
-    /// True on the machine that runs this enemy's brain: the host when online, this machine when offline.
-    /// Clients only display the enemy.
-    /// </summary>
+    // True on the machine that runs this enemy's brain: the host when online, this machine when offline.
+    // Clients only display the enemy.
     protected bool IsAIAuthority => IsSpawned ? IsServer : !IsNetworkOnline;
 
     private static bool IsNetworkOnline
@@ -193,8 +173,8 @@ public abstract class Enemy : NetworkBehaviour, IDamageable
         currentHealth = maxHealth;
 
         path = new NavMeshPath();
-        repathTimer = UnityEngine.Random.Range(0f, repathInterval);   // spread repaths across frames
-        retargetTimer = UnityEngine.Random.Range(0f, retargetInterval); // spread retargets too
+        repathTimer = UnityEngine.Random.Range(0f, repathInterval);  
+        retargetTimer = UnityEngine.Random.Range(0f, retargetInterval); 
 
         Collider col = GetComponent<Collider>();
         feetOffset = col != null ? transform.position.y - col.bounds.min.y : 0f;
@@ -259,7 +239,7 @@ public abstract class Enemy : NetworkBehaviour, IDamageable
             return;
         }
 
-        // Short pause right after spawning, so a whole wave doesn't snap toward you at once.
+        // Short time after spawning, so its doesnt get crowed instantly
         if (spawnDelayTimer > 0)
         {
             spawnDelayTimer -= Time.deltaTime;
@@ -299,28 +279,22 @@ public abstract class Enemy : NetworkBehaviour, IDamageable
 
     // ---------- Overridable behaviour ----------
 
-    /// <summary>Perform the attack. Called (host / offline) when CanAttack() is true and the cooldown is ready.</summary>
     protected abstract void Attack();
 
-    /// <summary>Default: in range and with line of sight.</summary>
     protected virtual bool CanAttack()
     {
         return DistanceToTarget <= attackRange && HasLineOfSight();
     }
 
-    /// <summary>Default: follow the NavMesh path to the target.</summary>
     protected virtual Vector3 GetDesiredMoveDirection()
     {
         return target != null ? GetPathDirection(target.position) : Vector3.zero;
     }
 
-    /// <summary>Extra logic on death (drops, VFX, sounds). Runs on every machine.</summary>
     protected virtual void OnDeath() { }
 
-    /// <summary>
-    /// How much this enemy wants to chase <paramref name="player"/>. Highest score wins.
-    /// Override to give an enemy type its own taste (e.g. snipers preferring far players).
-    /// </summary>
+    // How much this enemy wants to chase "X" player. Highest score is chosen.
+
     protected virtual float ScoreTarget(Player_Health player)
     {
         Vector3 pos = player.transform.position;
@@ -347,7 +321,7 @@ public abstract class Enemy : NetworkBehaviour, IDamageable
 
     // ---------- Targeting ----------
 
-    /// <summary>Number of living enemies currently chasing <paramref name="player"/> (host / offline).</summary>
+    // <summary>Number of living enemies currently chasing player (host / offline)
     public static int GetChaserCount(Player_Health player) =>
         player != null && chasersPerPlayer.TryGetValue(player, out int n) ? n : 0;
 
@@ -416,7 +390,7 @@ public abstract class Enemy : NetworkBehaviour, IDamageable
         InvalidatePath();
     }
 
-    /// <summary>Stops counting this enemy as a chaser of its current target.</summary>
+    // counting this enemy as a chaser of its current target
     private void ReleaseTarget()
     {
         if (!ReferenceEquals(targetHealth, null) && chasersPerPlayer.TryGetValue(targetHealth, out int n))
@@ -439,10 +413,6 @@ public abstract class Enemy : NetworkBehaviour, IDamageable
         return dir.normalized;
     }
 
-    /// <summary>
-    /// Can this enemy SEE its target? Used to decide if it may attack (no shooting through walls)
-    /// and as a targeting bonus. Enemies always KNOW where players are.
-    /// </summary>
     protected bool HasLineOfSight() => target != null && HasLineOfSight(target.position);
 
     protected bool HasLineOfSight(Vector3 point)
@@ -463,11 +433,6 @@ public abstract class Enemy : NetworkBehaviour, IDamageable
     private readonly Vector3[] corners = new Vector3[32];
     private int cornerCount;
 
-    /// <summary>
-    /// Direction to walk to reach <paramref name="destination"/> following the NavMesh.
-    /// Walks straight if nothing on the NavMesh is in the way. Falls back to a straight
-    /// line when off the mesh (mid-air, knocked back) so the enemy never freezes.
-    /// </summary>
     protected Vector3 GetPathDirection(Vector3 destination)
     {
         Vector3 straight = FlatDirection(transform.position, destination);
@@ -513,14 +478,13 @@ public abstract class Enemy : NetworkBehaviour, IDamageable
         cornerIndex = 1; // corner 0 is our own position
     }
 
-    /// <summary>Forget the current path (after a dash, teleport or knockback).</summary>
+    // Forget the current path (after a dash, teleport or knockback)
     protected void InvalidatePath()
     {
         hasPath = false;
         repathTimer = 0;
     }
 
-    /// <summary>Closest point on the NavMesh (floor level) to <paramref name="point"/>.</summary>
     protected bool TryGetNavPoint(Vector3 point, out Vector3 navPoint)
     {
         if (NavMesh.SamplePosition(point, out NavMeshHit hit, navSampleDistance, NavMesh.AllAreas))
@@ -542,10 +506,9 @@ public abstract class Enemy : NetworkBehaviour, IDamageable
 
     // ---------- Knockback ----------
 
-    /// <summary>
-    /// Pushes the enemy (host / offline only). Speed fades to 0 over <paramref name="duration"/>.
-    /// Ignored if dead, already in a scripted move, or knockbackImmune.
-    /// </summary>
+    // Pushes the enemy (host / offline only). Speed fades to 0 over <paramref name="duration"/>.
+    // Ignored if dead, already in a scripted move, or knockbackImmune.
+
     public void ApplyKnockback(Vector3 direction, float speed, float duration)
     {
         if (!IsAIAuthority || IsDead || isDashing || knockbackImmune || duration <= 0f) return;
@@ -571,15 +534,10 @@ public abstract class Enemy : NetworkBehaviour, IDamageable
         InvalidatePath();
     }
 
-    /// <summary>Change incoming damage on the host (e.g. extra damage while stunned).</summary>
     protected virtual float ModifyIncomingDamage(float damage) => damage;
 
     // ---------- Dash / Teleport helpers ----------
 
-    /// <summary>
-    /// Physical dash: pushes the Rigidbody for <paramref name="duration"/> seconds.
-    /// Use with StartCoroutine. Pathfinding resumes from wherever it ends.
-    /// </summary>
     protected IEnumerator DashRoutine(Vector3 direction, float speed, float duration)
     {
         isDashing = true;
@@ -598,10 +556,6 @@ public abstract class Enemy : NetworkBehaviour, IDamageable
         InvalidatePath();
     }
 
-    /// <summary>
-    /// Instantly moves to the closest valid NavMesh point near <paramref name="point"/>.
-    /// Returns false (and doesn't move) if there's no walkable ground there.
-    /// </summary>
     protected bool TryTeleport(Vector3 point)
     {
         if (!TryGetNavPoint(point, out Vector3 navPoint)) return false;
@@ -635,10 +589,6 @@ public abstract class Enemy : NetworkBehaviour, IDamageable
         rb.MoveRotation(Quaternion.RotateTowards(rb.rotation, rot, rotationSpeed * Time.fixedDeltaTime));
     }
 
-    /// <summary>
-    /// Simple steering: if a wall is ahead, slide along it.
-    /// Not needed for NavMesh paths; useful for enemies that move off the mesh (flying).
-    /// </summary>
     protected Vector3 AvoidObstacles(Vector3 desired)
     {
         if (desired.sqrMagnitude < 0.001f) return desired;
@@ -661,10 +611,6 @@ public abstract class Enemy : NetworkBehaviour, IDamageable
     public void TakeDamage(float damage, Vector3 hitPoint, Vector3 hitDirection) =>
         TakeDamage(damage, hitPoint, hitDirection, null);
 
-    /// <summary>
-    /// Damage with the attacker (player object) so the enemy can get angry at them.
-    /// Called on the shooter's machine: the host applies it, a client forwards it to the host.
-    /// </summary>
     public virtual void TakeDamage(float damage, Vector3 hitPoint, Vector3 hitDirection, GameObject attacker)
     {
         if (IsDead || damage <= 0) return;
@@ -687,7 +633,6 @@ public abstract class Enemy : NetworkBehaviour, IDamageable
         ApplyDamage(damage, hitDirection, FindPlayerByClientId(attackerClientId), attackerClientId);
     }
 
-    /// <summary>Host / offline only.</summary>
     private void ApplyDamage(float damage, Vector3 hitDirection, Player_Health attacker, ulong attackerClientId)
     {
         damage = ModifyIncomingDamage(damage);
@@ -727,7 +672,6 @@ public abstract class Enemy : NetworkBehaviour, IDamageable
 
     // ---------- Death ----------
 
-    /// <summary>Host / offline: the enemy really dies here, then tells the clients.</summary>
     private void Die()
     {
         MarkDead();
@@ -744,7 +688,6 @@ public abstract class Enemy : NetworkBehaviour, IDamageable
         }
     }
 
-    /// <summary>Clients: show the death. The tumbling body itself comes from the host's NetworkTransform.</summary>
     [Rpc(SendTo.NotServer)]
     private void DiedClientRpc(Vector3 hitDirection, ulong killerClientId)
     {
@@ -784,12 +727,6 @@ public abstract class Enemy : NetworkBehaviour, IDamageable
         else Destroy(gameObject);
     }
 
-    /// <summary>
-    /// No bones: the whole body is one rigidbody that tumbles.
-    /// It switches to the DeadBody layer and ignores player / enemies / weapons,
-    /// so it only collides with the world and other corpses.
-    /// Only the host (or offline) simulates the physics; clients receive the motion.
-    /// </summary>
     private void BecomeRagdoll(bool simulatePhysics)
     {
         if (anim != null) anim.enabled = false;
@@ -827,7 +764,6 @@ public abstract class Enemy : NetworkBehaviour, IDamageable
         foreach (Transform child in obj.transform) SetLayerRecursive(child.gameObject, layer);
     }
 
-    /// <summary>Static state survives domain-reload-less play mode: clear it.</summary>
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {

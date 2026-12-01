@@ -2,17 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// One player's entry in the team panel. Put this on the ROOT of the row prefab:
-///
-///   Team_Row (this component, + optional Image background)
-///     ├─ Name_Text   (TextMeshProUGUI)
-///     ├─ HP_Bar      (Slider)
-///     └─ HP_Text     (TextMeshProUGUI, optional) "75 / 100" or "DEAD"
-///
-/// Team_HUD spawns one per player and calls Bind(). The row listens to that player's
-/// health and name by itself. All look & feel (sizes, sprites, colors) is in the prefab.
-/// </summary>
 public class Team_HUD_Row : MonoBehaviour
 {
     [Header("References")]

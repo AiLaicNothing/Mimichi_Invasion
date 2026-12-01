@@ -10,6 +10,8 @@ public class Main_Menu : MonoBehaviour
     [Header("Scenes")]
     [Tooltip("Must be in Build Profiles > Scene List.")]
     [SerializeField] private string gameSceneName = "Game_World";
+    [Tooltip("Scene with the Log In / Create account panels. Must be in Build Profiles > Scene List.")]
+    [SerializeField] private string loginSceneName = "Login";
 
     [Header("Panels")]
     [SerializeField] private GameObject mainPanel;
@@ -29,13 +31,16 @@ public class Main_Menu : MonoBehaviour
     [SerializeField] private Button scoreboardButton;
     [SerializeField] private Button optionsButton;
     [SerializeField] private Button quitButton;
+    [Tooltip("Optional: closes the account and goes back to the Login scene.")]
+    [SerializeField] private Button logoutButton;
 
     [Header("Multiplayer Panel")]
     [SerializeField] private Button hostButton;
     [SerializeField] private Button joinButton;
     [SerializeField] private Button multiplayerReturnButton;
-    [Tooltip("Optional: the name other players see in the lobby.")]
-    [SerializeField] private TMP_InputField playerNameInput;
+    [Tooltip("Shows the account nickname (the name other players see in the lobby).")]
+    [SerializeField] private TextMeshProUGUI playerNameText;
+    [SerializeField] private string playerNameFormat = "Playing as: {0}";
     [Tooltip("Optional: shows messages like 'The host closed the match'.")]
     [SerializeField] private TextMeshProUGUI multiplayerMessageText;
 
@@ -48,8 +53,18 @@ public class Main_Menu : MonoBehaviour
     [Tooltip("Same mixer as Options_Menu (optional).")]
     [SerializeField] private AudioMixer audioMixer;
 
+    private bool goingToLogin;
+
     private void Awake()
     {
+        // No account yet: go log in first.
+        if (!Account_Session.IsLoggedIn())
+        {
+            goingToLogin = true;
+            SceneManager.LoadScene(loginSceneName);
+            return;
+        }
+
         // Coming back from the game: make sure nothing stays paused/hidden.
         Time.timeScale = 1f;
         AudioListener.pause = false;
@@ -61,6 +76,7 @@ public class Main_Menu : MonoBehaviour
         Bind(scoreboardButton, () => ShowPanel(scoreboardPanel));
         Bind(optionsButton, () => ShowPanel(optionsPanel));
         Bind(quitButton, Quit);
+        Bind(logoutButton, LogOut);
 
         Bind(hostButton, ShowHost);
         Bind(joinButton, ShowJoin);
@@ -68,12 +84,6 @@ public class Main_Menu : MonoBehaviour
 
         Bind(optionsBackButton, ShowMain);
         Bind(scoreboardBackButton, ShowMain);
-
-        if (playerNameInput != null)
-        {
-            playerNameInput.characterLimit = 16;
-            playerNameInput.onEndEdit.AddListener(SavePlayerName);
-        }
     }
 
     private static void Bind(Button button, UnityEngine.Events.UnityAction action)
@@ -83,7 +93,14 @@ public class Main_Menu : MonoBehaviour
 
     private async void Start()
     {
+        if (goingToLogin) return;
+
         Game_Settings.ApplySaved(audioMixer);
+
+        // The multiplayer name is ALWAYS the account nickname.
+        if (Session_Manager.Instance != null)
+            Session_Manager.Instance.PlayerName = Account_Session._nickname;
+
         ShowMain();
 
         // Back in the menu after a multiplayer match: drop the old session.
@@ -105,8 +122,8 @@ public class Main_Menu : MonoBehaviour
     {
         ShowPanel(multiplayerPanel);
 
-        if (playerNameInput != null && Session_Manager.Instance != null)
-            playerNameInput.SetTextWithoutNotify(Session_Manager.Instance.PlayerName);
+        if (playerNameText != null)
+            playerNameText.text = string.Format(playerNameFormat, Account_Session._nickname);
 
         if (multiplayerMessageText != null)
             multiplayerMessageText.text = message ?? string.Empty;
@@ -136,16 +153,15 @@ public class Main_Menu : MonoBehaviour
 
     // ------------------------------------------------------------------ actions
 
-    private void SavePlayerName(string value)
-    {
-        if (Session_Manager.Instance == null) return;
-        Session_Manager.Instance.PlayerName = value;
-        playerNameInput.SetTextWithoutNotify(Session_Manager.Instance.PlayerName);
-    }
-
     public void PlaySingleplayer()
     {
         SceneManager.LoadScene(gameSceneName);
+    }
+
+    public void LogOut()
+    {
+        Account_Session.LogOut();
+        SceneManager.LoadScene(loginSceneName);
     }
 
     public void Quit()

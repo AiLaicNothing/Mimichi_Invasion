@@ -1,11 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Straight-flying enemy bullet. Moves manually and sweeps a sphere each frame,
-/// so it never tunnels through thin walls and needs no Rigidbody/Collider.
-/// Multiplayer: NOT a network object. The host spawns the real bullet (deals damage);
-/// clients spawn a visual-only copy (dealsDamage = false) that still stops on walls / players.
-/// </summary>
 public class Enemy_Projectile : MonoBehaviour
 {
     [SerializeField] private float radius = 0.15f;
@@ -21,9 +15,8 @@ public class Enemy_Projectile : MonoBehaviour
     private bool launched;
     private bool dealsDamage = true;
 
-    /// <param name="lifetimeOverride">Seconds before it disappears (short-range pellets). &lt;= 0 = use the prefab's lifetime.</param>
     public void Launch(Vector3 dir, float projectileSpeed, float projectileDamage, GameObject shooter,
-                       bool dealsDamage = true, float lifetimeOverride = -1f)
+        bool dealsDamage = true, float lifetimeOverride = -1f)
     {
         this.dealsDamage = dealsDamage;
         direction = dir.normalized;

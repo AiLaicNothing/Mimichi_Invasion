@@ -4,21 +4,19 @@ using Unity.Netcode;
 using UnityEngine;
 
 /// <summary>
-/// MechBox boss. Same targeting and movement as every enemy (threat score + NavMesh),
-/// plus 3 attacks picked at random (by weight) among the ones that are ready and in range:
+/// Has basic follow up
+/// Choose btw 3 attacks
 ///
-///   1. BURST   : winds up, then fires a burst of bullets at its target (re-aims every shot).
+///   1. BURST   : winds up, then fires a burst of bullets at its target
 ///   2. DASH    : needs line of sight. Winds up, locks the target's position and charges at it
 ///                with dashSpeed for dashDuration seconds OR until it slams into a wall.
-///                Everything it runs through (players AND enemies) takes damage and is pushed away.
+///                Everything it runs through takes damage and is pushed away.
 ///                Hitting a wall: Smoke VFX + stunned for stunDuration (takes extra damage).
-///   3. SHOTGUN : winds up, then fires pellets spread over a cone (short range).
-///
-/// Multiplayer: everything runs on the host. Bullets, VFX and animation triggers are copied to
-/// clients through RPCs (bullets on clients are visual only). Pushed players are moved by their owner.
+///   3. SHOTGUN : winds up, then fires pellets spread over a cone.
 /// </summary>
 public class MechBox : Enemy
 {
+    //Byte to reduce the cost of sending, so its faster that 
     private enum AttackKind : byte { Burst, Dash, Shotgun }
     private enum VfxKind : byte { DashTelegraph, Smoke, Stun }
     private enum AnimKind : byte { Burst, Dash, Shotgun, Stunned }
@@ -123,7 +121,6 @@ public class MechBox : Enemy
     private GameObject telegraphInstance;
     private GameObject stunInstance;
 
-    // Sensible boss defaults when the component is first added.
     private void Reset()
     {
         maxHealth = 1500f;
@@ -147,8 +144,8 @@ public class MechBox : Enemy
 
     // ---------- Attack choice ----------
 
-    /// <summary>Attack only when the global gap is over and at least one attack is ready and in range.
-    /// Otherwise it keeps walking, so the boss never stands still waiting for a cooldown.</summary>
+    //Attack only when the global gap is over and at least one attack is ready and in range.
+    //Otherwise it keeps walking, so the boss never stands still waiting for a cooldown
     protected override bool CanAttack()
     {
         if (attackTimer > 0 || target == null || !HasLineOfSight()) return false;
@@ -418,7 +415,7 @@ public class MechBox : Enemy
         }
     }
 
-    /// <summary>Away from the boss, biased forward so victims are thrown out of its path, not into it.</summary>
+    //Push away from the boss, biased forward so victims are thrown out of its path, not into it
     private Vector3 PushDirection(Vector3 victimPos, Vector3 dashDir)
     {
         Vector3 away = FlatDirection(transform.position, victimPos);
@@ -453,7 +450,6 @@ public class MechBox : Enemy
     private static Vector3 Spread(Vector3 dir, float degrees) =>
         degrees > 0 ? Quaternion.Euler(0, Random.Range(-degrees, degrees), 0) * dir : dir;
 
-    /// <summary>Host: real bullets here + visual copies on clients.</summary>
     private void Fire(AttackKind kind, Vector3 origin, Vector3[] dirs)
     {
         SpawnBullets(kind, origin, dirs, real: true);

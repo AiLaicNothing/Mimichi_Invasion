@@ -4,7 +4,6 @@ using UnityEngine.SceneManagement;
 
 public class Match_Flow : MonoBehaviour
 {
-    /// <summary>True while we are leaving on purpose (so "connection lost" handlers stay quiet).</summary>
     public static bool IsLeaving { get; private set; }
 
     public static bool IsOnline
@@ -16,10 +15,10 @@ public class Match_Flow : MonoBehaviour
         }
     }
 
-    /// <summary>Host or singleplayer: can restart the match for everyone.</summary>
+    //Host or singleplayer: can restart the match for everyone
     public static bool CanRestart => !IsOnline || NetworkManager.Singleton.IsServer;
 
-    /// <summary>Leaves the session (host: closes it for everyone) and loads the menu.</summary>
+    //Leaves the session (host: closes it for everyone) and loads the menu
     public static async void QuitToMenu(string menuSceneName)
     {
         if (IsLeaving) return;
@@ -39,7 +38,7 @@ public class Match_Flow : MonoBehaviour
         }
     }
 
-    /// <summary>Reloads the current game scene. Multiplayer: host only, everyone follows.</summary>
+    //Reloads the current game scene. Multiplayer: host only, everyone follows
     public static void Restart()
     {
         string scene = SceneManager.GetActiveScene().name;

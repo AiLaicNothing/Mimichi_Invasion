@@ -2,11 +2,6 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
-/// <summary>
-/// "WAVE X" banner: fades in when a wave starts, stays a few seconds, fades out.
-/// Put this on the banner panel (background Image + TextMeshProUGUI child).
-/// A CanvasGroup is added automatically to fade everything together.
-/// </summary>
 [RequireComponent(typeof(CanvasGroup))]
 public class Wave_UI : MonoBehaviour
 {

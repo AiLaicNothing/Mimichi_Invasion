@@ -2,12 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Weapon panel: background image + weapon icon + ammo text.
-/// - Icon: uses Weapon_Data.icon. If the weapon has no icon, the Image keeps whatever sprite it already has.
-/// - Ammo: "12 / 48", "RELOADING..." while reloading, "--" when unarmed.
-/// If no Player_Weapons is assigned, it binds to the LOCAL player once it spawns.
-/// </summary>
 public class Weapon_UI : MonoBehaviour
 {
     [SerializeField] private Player_Weapons playerWeapons;

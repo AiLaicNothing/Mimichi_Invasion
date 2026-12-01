@@ -3,11 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Host panel: max players (2..4), match name, optional password, Create and Return.
-/// Create makes the session (you become Host through Relay) and opens the Lobby panel.
-/// Put this on the Host panel GameObject.
-/// </summary>
 public class Host_Panel : MonoBehaviour
 {
     [SerializeField] private Main_Menu menu;

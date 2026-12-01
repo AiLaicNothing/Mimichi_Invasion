@@ -1,22 +1,21 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class InsertAccount_View : MonoBehaviour
 {
     [Header("UI")]
-    [SerializeField] private GameObject nicknamePanel;
-    [SerializeField] private TMP_InputField nicknameInput;
+    [SerializeField] private TMP_InputField usernameInput;
     [SerializeField] private TMP_InputField passwordInput;
-    [SerializeField] private Button sendButton;
+    [SerializeField] private TMP_InputField nicknameInput;
+    [SerializeField] private Button createButton;
+    [SerializeField] private Button backButton;
     [SerializeField] private TextMeshProUGUI messageText;
 
-    private InsertAccount_Controller controller;
+    [Header("Login")]
+    [SerializeField] private Login_View loginView;
 
-    private int score;
-    private int level;
-    private bool hasWon;
+    private InsertAccount_Controller controller;
 
     private void Awake()
     {
@@ -25,72 +24,72 @@ public class InsertAccount_View : MonoBehaviour
 
     private void Start()
     {
-        nicknameInput.characterLimit = 3;
+        // Same sizes as the columns in the database
+        usernameInput.characterLimit = 12;
+        passwordInput.characterLimit = 18;
+        nicknameInput.characterLimit = 16;
 
-        sendButton.onClick.AddListener(OnSendButtonClicked);
+        passwordInput.contentType = TMP_InputField.ContentType.Password;
 
-        nicknamePanel.SetActive(false);
-    }
+        createButton.onClick.AddListener(OnCreateButtonClicked);
+        backButton.onClick.AddListener(OnBackButtonClicked);
 
-    public void Show(int finalScore, bool won, int levelReached)
-    {
-        score = finalScore;
-        hasWon = won;
-        level = levelReached;
-
-        nicknameInput.text = "";
-        nicknameInput.interactable = true;
-        sendButton.interactable = true;
         messageText.text = "";
-
-        nicknamePanel.SetActive(true);
     }
 
-    private void OnSendButtonClicked()
+    private void OnCreateButtonClicked()
     {
-        string nickname = nicknameInput.text.Trim().ToUpper();
-
+        string username = usernameInput.text.Trim();
         string password = passwordInput.text;
+        string nickname = nicknameInput.text.Trim();
 
-        if (nickname.Length == 0 || nickname.Length > 3)
+        if (username.Length == 0 || password.Length == 0 || nickname.Length == 0)
         {
-            messageText.text = "Enter 1 to 3 letters";
+            messageText.text = "Fill all the fields";
             return;
         }
 
-        foreach (char letter in nickname)
+        // Commas are used to separate the squad when saving a multiplayer score
+        if (nickname.Contains(","))
         {
-            if (!char.IsLetter(letter))
-            {
-                messageText.text = "Only letters allowed";
-                return;
-            }
+            messageText.text = "The nickname can't have commas";
+            return;
         }
 
-        sendButton.interactable = false;
-        messageText.text = "";
+        createButton.interactable = false;
+        messageText.text = "Loading...";
 
-        controller.SendRequest(nickname, password, nickname, OnCallback);
-
-        SceneManager.LoadScene("Menu");
+        controller.SendRequest(username, password, nickname, OnCallback);
     }
 
     private void OnCallback(bool success)
     {
+        createButton.interactable = true;
+
         if (success)
         {
-            messageText.text = "Score saved!";
-            nicknameInput.interactable = false;
+            usernameInput.text = "";
+            passwordInput.text = "";
+            nicknameInput.text = "";
+            messageText.text = "";
+
+            loginView.ShowLogin("Account created! Now log in");
         }
         else
         {
-            messageText.text = "Error saving score";
-            sendButton.interactable = true;
+            messageText.text = "Error: the username or nickname is already used";
         }
+    }
+
+    private void OnBackButtonClicked()
+    {
+        messageText.text = "";
+        loginView.ShowLogin("");
     }
 
     private void OnDestroy()
     {
-        sendButton.onClick.RemoveListener(OnSendButtonClicked);
+        createButton.onClick.RemoveListener(OnCreateButtonClicked);
+        backButton.onClick.RemoveListener(OnBackButtonClicked);
     }
 }

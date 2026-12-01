@@ -5,29 +5,33 @@ using UnityEngine.Networking;
 
 public class InsertScore_Controller : MonoBehaviour
 {
-    private const string url = "http://localhost/Progra26-2-Promedio2/InsertScore.php";
+    private const string url = "https://progra262jpgrupo2.samidareno.com/InsertScore.php\n";
 
-    public void SendRequest(int _weapon_ID, int _wavesSurvived, int _killCount, int _Player_ID, Action<bool> callback)
+    // _mode: 0 = singleplayer, 1 = multiplayer
+    // _players: nicknames separated by commas -> "Justice,Mimi"
+    public void SendRequest(int _wavesSurvived, int _killCount, int _mode, string _players, Action<bool> callback)
     {
-        StartCoroutine(Send(_weapon_ID, _wavesSurvived, _killCount, _Player_ID, callback));
+        StartCoroutine(Send(_wavesSurvived, _killCount, _mode, _players, callback));
     }
 
-    private IEnumerator Send(int _weapon_ID, int _wavesSurvived, int _killCount, int _Player_ID, Action<bool> callback)
+    private IEnumerator Send(int _wavesSurvived, int _killCount, int _mode, string _players, Action<bool> callback)
     {
         WWWForm form = new WWWForm();
 
-        // get from info when defeat or won
-
+        form.AddField("_wavesSurvived", _wavesSurvived);
+        form.AddField("_killCount", _killCount);
+        form.AddField("_mode", _mode);
+        form.AddField("_players", _players);
 
         using (UnityWebRequest www = UnityWebRequest.Post(url, form))
         {
             yield return www.SendWebRequest();
 
-            bool success = www.result == UnityWebRequest.Result.Success;
+            bool success = www.result == UnityWebRequest.Result.Success && www.downloadHandler.text == "Success";
 
             if (success)
             {
-                Debug.Log("Se insert� con �xito");
+                Debug.Log("Score saved");
             }
             else
             {

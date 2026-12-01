@@ -7,9 +7,9 @@ using UnityEngine;
 /// </summary>
 public interface IPickupGate
 {
-    /// <summary>False while a pickup of this weapon is already being decided.</summary>
+    //False while a pickup of this weapon is already being decided
     bool CanPickup(Weapon weapon, GameObject interactor);
 
-    /// <summary>Return true if the gate handled it (the weapon must NOT equip itself now).</summary>
+    //Return true if the gate handled it (the weapon must NOT equip itself now)
     bool TryHandlePickup(Weapon weapon, GameObject interactor);
 }

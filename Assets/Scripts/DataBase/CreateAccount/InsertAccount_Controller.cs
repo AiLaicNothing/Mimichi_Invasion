@@ -1,12 +1,11 @@
 using System;
 using System.Collections;
-using System.Data.SqlTypes;
 using UnityEngine;
 using UnityEngine.Networking;
 
 public class InsertAccount_Controller : MonoBehaviour
 {
-    private const string url = "http://localhost/Progra26-2-Promedio2/InsertScore.php";
+    private const string url = "https://progra262jpgrupo2.samidareno.com/InsertAccount.php\n";
 
     public void SendRequest(string _username, string _password, string _nickname, Action<bool> callback)
     {
@@ -25,11 +24,12 @@ public class InsertAccount_Controller : MonoBehaviour
         {
             yield return www.SendWebRequest();
 
-            bool success = www.result == UnityWebRequest.Result.Success;
+            // The PHP answers "Success" or "Error"
+            bool success = www.result == UnityWebRequest.Result.Success && www.downloadHandler.text == "Success";
 
             if (success)
             {
-                Debug.Log("Se insert� con �xito");
+                Debug.Log("Account created");
             }
             else
             {
@@ -40,4 +40,3 @@ public class InsertAccount_Controller : MonoBehaviour
         }
     }
 }
-

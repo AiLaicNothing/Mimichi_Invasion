@@ -16,26 +16,23 @@ using UnityEngine.InputSystem;
 /// Also works offline (Singleplayer button: no NetworkManager running): the player
 /// simply behaves as the local player.
 /// </summary>
-[DisallowMultipleComponent]
+
 public class Player_Network : NetworkBehaviour
 {
     // ------------------------------------------------------------------ registry
 
     private static readonly List<Player_Network> all = new List<Player_Network>();
 
-    /// <summary>Every player in the match (local + remote), in join order.</summary>
     public static IReadOnlyList<Player_Network> All => all;
 
-    /// <summary>The player controlled from this machine (null until it spawns).</summary>
     public static Player_Network Local { get; private set; }
 
     public static event Action<Player_Network> OnPlayerAdded;
     public static event Action<Player_Network> OnPlayerRemoved;
     public static event Action<Player_Network> OnLocalPlayerReady;
-    /// <summary>Any player died (local or remote). Fired on every machine.</summary>
+
     public static event Action<Player_Network> OnAnyPlayerDied;
 
-    /// <summary>Runs <paramref name="callback"/> now if the local player exists, otherwise once it spawns.</summary>
     public static void WhenLocalReady(Action<Player_Network> callback)
     {
         if (callback == null) return;
@@ -49,7 +46,6 @@ public class Player_Network : NetworkBehaviour
         OnLocalPlayerReady += Handler;
     }
 
-    /// <summary>True when every registered player is dead (team wipe).</summary>
     public static bool AllPlayersDead
     {
         get
@@ -80,11 +76,6 @@ public class Player_Network : NetworkBehaviour
     }
 
     public event Action<string> OnNameChanged;
-
-    /// <summary>
-    /// True on the machine that controls this player (the owner, or offline).
-    /// Use this instead of IsOwner so singleplayer keeps working.
-    /// </summary>
     public bool IsLocalAuthority => !IsSpawned || IsOwner;
     public bool IsLocal => Local == this;
 
@@ -106,7 +97,6 @@ public class Player_Network : NetworkBehaviour
         rb = GetComponent<Rigidbody>();
         playerInput = GetComponent<PlayerInput>();
 
-        // Nobody reads input or draws a vision cone until we know who owns this body.
         if (playerInput != null) playerInput.enabled = false;
         if (Vision != null) Vision.enabled = false;
 
@@ -115,7 +105,6 @@ public class Player_Network : NetworkBehaviour
 
     private void Start()
     {
-        // Offline (Singleplayer): never spawned on the network -> this is simply the local player.
         if (!IsSpawned && !IsNetworkRunning()) SetupAsLocal();
     }
 
@@ -148,7 +137,6 @@ public class Player_Network : NetworkBehaviour
         base.OnDestroy();
     }
 
-    // ------------------------------------------------------------------ setup
 
     private void SetupAsLocal()
     {
@@ -170,7 +158,6 @@ public class Player_Network : NetworkBehaviour
         if (playerInput != null) playerInput.enabled = false;
         if (Vision != null) Vision.enabled = false;
 
-        // The owner simulates physics; we only follow the NetworkTransform.
         if (rb != null)
         {
             rb.isKinematic = true;
@@ -198,7 +185,6 @@ public class Player_Network : NetworkBehaviour
         OnPlayerRemoved?.Invoke(this);
     }
 
-    // ------------------------------------------------------------------ callbacks
 
     private void HandleNameChanged(FixedString64Bytes previous, FixedString64Bytes current) =>
         OnNameChanged?.Invoke(DisplayName);
@@ -214,7 +200,6 @@ public class Player_Network : NetworkBehaviour
     private static string Truncate(string s, int max) =>
         string.IsNullOrEmpty(s) ? "Player" : (s.Length <= max ? s : s.Substring(0, max));
 
-    /// <summary>Static state survives domain-reload-less play mode: clear it.</summary>
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {

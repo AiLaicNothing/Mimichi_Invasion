@@ -2,12 +2,6 @@ using System.Collections;
 using Unity.Cinemachine;
 using UnityEngine;
 
-/// <summary>
-/// Isometric top-down controller.
-/// - WASD moves relative to the camera (W = "up" on screen).
-/// - The player always faces the mouse cursor projected on the ground plane.
-/// - Shift dashes in the move direction (or aim direction if standing still).
-/// </summary>
 [RequireComponent(typeof(Rigidbody))]
 public class Player_Controller : MonoBehaviour
 {
@@ -28,7 +22,6 @@ public class Player_Controller : MonoBehaviour
     [SerializeField] private LayerMask enemyLayer = 1 << 15;
     private float dashTimer;
     public bool IsDashing { get; private set; }
-    /// <summary>0 = ready, 1 = just used. For a cooldown UI.</summary>
     public float DashCooldownPercent => dashCD > 0 ? Mathf.Clamp01(dashTimer / dashCD) : 0f;
     public bool CanDash => dashTimer <= 0 && !IsDashing;
     public event System.Action OnDash;
@@ -38,9 +31,7 @@ public class Player_Controller : MonoBehaviour
     [SerializeField] private CinemachineCamera cinemachineCamera;
     private Camera cam;
 
-    /// <summary>World point under the mouse cursor, at the player's height.</summary>
     public Vector3 AimPoint { get; private set; }
-    /// <summary>Flat (y = 0) normalized direction from the player to the cursor.</summary>
     public Vector3 AimDirection { get; private set; } = Vector3.forward;
 
     private Player_Health health;
@@ -71,12 +62,11 @@ public class Player_Controller : MonoBehaviour
 
     private void Start()
     {
-        // Top-down shooter: cursor must be visible to aim.
         Cursor.lockState = CursorLockMode.Confined;
         Cursor.visible = true;
     }
 
-    /// <summary>Only the owner (or offline) moves this body. Remote copies follow the NetworkTransform.</summary>
+    //Only the owner (or offline) moves this body. Remote copies follow the NetworkTransform
     private bool IsLocalAuthority => network == null || network.IsLocalAuthority;
 
     private void Update()
@@ -106,10 +96,6 @@ public class Player_Controller : MonoBehaviour
         Rotate();
     }
 
-    /// <summary>
-    /// A CinemachineCamera is not a real camera: the Unity Camera with the CinemachineBrain renders it.
-    /// That output camera is what we need for ScreenPointToRay.
-    /// </summary>
     private Camera ResolveOutputCamera()
     {
         if (cinemachineCamera != null)
@@ -142,10 +128,6 @@ public class Player_Controller : MonoBehaviour
         rb.linearVelocity = new Vector3(newFlat.x, rb.linearVelocity.y, newFlat.z);
     }
 
-    /// <summary>
-    /// Pushes the player with <paramref name="velocity"/>, fading to 0 over <paramref name="duration"/>.
-    /// Owner only: call Player_Health.ApplyKnockback from other machines (it routes it here).
-    /// </summary>
     public void ApplyKnockback(Vector3 velocity, float duration)
     {
         if (duration <= 0f || IsDashing) return;

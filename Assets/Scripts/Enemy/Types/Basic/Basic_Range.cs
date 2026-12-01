@@ -3,9 +3,8 @@ using Unity.Netcode;
 using UnityEngine;
 
 /// <summary>
-/// Shooter: approaches until it has line of sight inside attackRange, then shoots projectiles.
-/// Backs off if the player gets closer than retreatDistance.
-/// Multiplayer: the host fires the real (damaging) bullet; clients get a visual-only copy.
+/// Get close until it get line of sight
+/// It runs away if too close
 /// </summary>
 public class Basic_Range : Enemy
 {
@@ -22,7 +21,6 @@ public class Basic_Range : Enemy
     [Tooltip("If the player is closer than this, walk backwards. 0 = never retreat.")]
     [SerializeField] private float retreatDistance = 4f;
 
-    // Sensible defaults when the component is first added.
     private void Reset()
     {
         attackRange = 10f;
@@ -38,7 +36,6 @@ public class Basic_Range : Enemy
 
     protected override Vector3 GetDesiredMoveDirection()
     {
-        // Back off along the NavMesh (won't walk into walls or off ledges).
         if (retreatDistance > 0 && DistanceToTarget < retreatDistance)
             return GetPathDirection(transform.position - DirectionToTarget() * 3f);
 
@@ -80,7 +77,7 @@ public class Basic_Range : Enemy
         if (IsSpawned) ShootVisualRpc(origin, dir);
     }
 
-    /// <summary>Clients: same bullet, but it can't hurt anyone (the host's copy does the damage).</summary>
+    //Shoot a fake bullet, only visually for the clients, the bullets of host are the real ones
     [Rpc(SendTo.NotServer)]
     private void ShootVisualRpc(Vector3 origin, Vector3 dir)
     {

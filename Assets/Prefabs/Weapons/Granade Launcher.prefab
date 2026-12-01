@@ -168,7 +168,7 @@ MonoBehaviour:
   projectileSpeed: 18
   explosionRadius: 3.5
   explosionFalloff: 0.6
-  damageOwner: 0
+  damageOwner: 1
 --- !u!1 &6504064904812958928
 GameObject:
   m_ObjectHideFlags: 0

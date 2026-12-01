@@ -2,9 +2,8 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// Zombie: walks straight at the player, stops in range, winds up and hits.
+/// Walk straight to player, if in range do attack
 /// The hit only lands if the player is still in range when the wind-up ends,
-/// so dashing away dodges it.
 /// </summary>
 public class Basic_Melee : Enemy
 {
@@ -27,7 +26,6 @@ public class Basic_Melee : Enemy
     {
         isAttacking = true;
 
-        // With useAnimationEvent, the animation calls DoDamage() itself during the wind-up.
         yield return new WaitForSeconds(attackWindUp);
 
         if (!useAnimationEvent) DoDamage();
@@ -38,7 +36,6 @@ public class Basic_Melee : Enemy
 
     public void DoDamage()
     {
-        // Animation Events also fire on clients' copies: only the host (or offline) deals damage.
         if (!IsAIAuthority || IsDead || target == null) return;
         if (DistanceToTarget > attackRange + hitRangeBonus) return;
 

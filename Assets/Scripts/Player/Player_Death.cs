@@ -5,17 +5,11 @@ using UnityEngine;
 using UnityEngine.AI;
 
 /// <summary>
-/// What happens to a player's body when they die.
-///
-///  - Every machine: the body switches to the DeadBody layer (bullets, enemies and players
-///    ignore it) and the Animator stops.
-///  - Owner only: the body becomes a one-piece ragdoll (no bones: the whole Rigidbody tumbles,
-///    launched the way the killing hit was travelling). The owner NetworkTransform syncs the
-///    tumble to everyone else.
-///  - Owner only: loses <see cref="moneyLostOnDeath"/> (or everything they have, if less).
-///
+///  - Every client: the body switches to the DeadBody layer
+///  - Owner only: the body becomes a one-piece ragdoll
 /// Spectating is handled by Player_Spectator. Revive is not wired yet; RestoreBody() is ready for it.
 /// </summary>
+
 [RequireComponent(typeof(Player_Health))]
 public class Player_Death : MonoBehaviour
 {
@@ -36,10 +30,8 @@ public class Player_Death : MonoBehaviour
     [Tooltip("How far to look for walkable ground around the body when standing back up.")]
     [SerializeField] private float reviveGroundSearch = 4f;
 
-    /// <summary>Money actually lost on the last death (local player only).</summary>
     public int LastMoneyLost { get; private set; }
 
-    /// <summary>(money lost) — fired on the owner's machine after the penalty is applied.</summary>
     public event Action<int> OnMoneyLost;
 
     private Player_Health health;
@@ -138,10 +130,7 @@ public class Player_Death : MonoBehaviour
         rb.AddTorque((tumbleAxis + UnityEngine.Random.insideUnitSphere * 0.5f) * launchTorque, ForceMode.Impulse);
     }
 
-    /// <summary>
-    /// Undo the ragdoll (for revive): stand up, back on the Player layer.
-    /// Call on every machine; health must be restored separately.
-    /// </summary>
+    // Undo the ragdoll (for revive): stand up, back on the Player layer.
     public void RestoreBody()
     {
         if (!ragdolled) return;

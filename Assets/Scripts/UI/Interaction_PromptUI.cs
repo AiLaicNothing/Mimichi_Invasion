@@ -1,10 +1,6 @@
 using TMPro;
 using UnityEngine;
 
-/// <summary>
-/// Shows "[E] Pick up Shotgun" / "[E] Random weapon (500)" when something usable is in range.
-/// Put this on an always-active object; it toggles promptRoot.
-/// </summary>
 public class Interaction_PromptUI : MonoBehaviour
 {
     [Tooltip("Object shown/hidden (e.g. a background Image with the text inside).")]
@@ -20,7 +16,6 @@ public class Interaction_PromptUI : MonoBehaviour
     {
         if (promptRoot != null) promptRoot.SetActive(false);
 
-        // The local player spawns over the network, after this UI exists.
         Player_Network.WhenLocalReady(p =>
         {
             if (this == null) return;
@@ -30,7 +25,6 @@ public class Interaction_PromptUI : MonoBehaviour
         });
     }
 
-    // Polled (not event-driven) so prices / names stay correct while standing in front of something.
     private void Update()
     {
         IInteractable current = interaction != null ? interaction.Current : null;

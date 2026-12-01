@@ -10,10 +10,8 @@ using UnityEngine.AI;
 ///   Rest (restTime) -> Wave N starts -> enemies spawn over time -> all dead -> wave complete -> Rest ...
 /// Every eliteEveryXWaves an elite joins the wave, every bossEveryXWaves a boss does (boss wins if both match).
 ///
-/// Multiplayer: only the HOST runs the loop and spawns enemies (NetworkObject.Spawn).
-/// Clients receive the wave state (number, type, rest, enemies left) and the same events
-/// (onWaveStart / onWaveComplete / onRestStart), so UI works unchanged on every machine.
-/// Needs a NetworkObject on the same GameObject. Offline it works like before.
+/// Multiplayer: only the HOST runs the loop and spawns enemies
+/// (onWaveStart / onWaveComplete / onRestStart), so UI works unchanged on every client.
 /// </summary>
 public class Wave_Manager : NetworkBehaviour
 {
@@ -88,7 +86,7 @@ public class Wave_Manager : NetworkBehaviour
     private readonly Queue<Enemy> spawnQueue = new Queue<Enemy>();
     private Coroutine loop;
 
-    // Replicated wave state (written by the host, read by clients).
+    // Replicated wave state (managed by the host, read by clients).
     private readonly NetworkVariable<int> netWave = new NetworkVariable<int>();
     private readonly NetworkVariable<int> netWavesCompleted = new NetworkVariable<int>();
     private readonly NetworkVariable<int> netWaveType = new NetworkVariable<int>();
@@ -96,10 +94,8 @@ public class Wave_Manager : NetworkBehaviour
     private readonly NetworkVariable<int> netAlive = new NetworkVariable<int>();
     private readonly NetworkVariable<int> netRemaining = new NetworkVariable<int>();
 
-    /// <summary>Online client (not host): only displays the waves.</summary>
     private bool IsRemoteClient => IsSpawned && !IsServer;
 
-    /// <summary>Host when online, this machine when offline.</summary>
     private bool IsWaveAuthority => IsSpawned ? IsServer : !IsNetworkOnline;
 
     private static bool IsNetworkOnline
@@ -161,7 +157,6 @@ public class Wave_Manager : NetworkBehaviour
     {
         if (IsSpawned && IsServer)
         {
-            // Cheap: NetworkVariables only send when the value actually changes.
             netAlive.Value = alive.Count;
             netRemaining.Value = alive.Count + spawnQueue.Count;
         }
@@ -171,7 +166,6 @@ public class Wave_Manager : NetworkBehaviour
         }
     }
 
-    /// <summary>Starts the wave loop from wave 1. Host / offline only (ignored on clients).</summary>
     public void StartWaves()
     {
         if (!IsWaveAuthority) return;
@@ -208,7 +202,6 @@ public class Wave_Manager : NetworkBehaviour
         }
     }
 
-    /// <summary>Host / offline: revive every dead player (each owner applies it on their machine).</summary>
     private void ReviveDeadPlayers()
     {
         foreach (Player_Network p in Player_Network.All)
@@ -301,7 +294,6 @@ public class Wave_Manager : NetworkBehaviour
         }
     }
 
-    /// <summary>Weighted random among the enemies unlocked for this wave.</summary>
     private Enemy PickEnemy()
     {
         float total = 0f;
@@ -343,7 +335,7 @@ public class Wave_Manager : NetworkBehaviour
         alive.Remove(enemy);
     }
 
-    /// <summary>Removes enemies destroyed without dying (fell off the map, despawned...).</summary>
+    //Removes enemies destroyed without dying
     private void CleanupAlive()
     {
         alive.RemoveWhere(e => e == null);
@@ -391,7 +383,6 @@ public class Wave_Manager : NetworkBehaviour
 
     // ---------- Network sync ----------
 
-    /// <summary>Host: copy the current state into the NetworkVariables.</summary>
     private void PushState()
     {
         if (!IsSpawned || !IsServer) return;

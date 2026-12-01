@@ -1,10 +1,6 @@
 using TMPro;
 using UnityEngine;
 
-/// <summary>
-/// Shows the player's health as text, e.g. "HP 75 / 100".
-/// If no Player_Health is assigned, it binds to the LOCAL player once it spawns.
-/// </summary>
 public class Player_HealthUI : MonoBehaviour
 {
     [SerializeField] private Player_Health playerHealth;

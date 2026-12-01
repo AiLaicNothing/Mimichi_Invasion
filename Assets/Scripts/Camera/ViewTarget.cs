@@ -7,7 +7,7 @@ public class ViewTarget : MonoBehaviour
     public static Transform Current { get; private set; }
     public static Player_VisionCone CurrentVision { get; private set; }
 
-    /// <summary>(new target) — fired after the camera and vision were switched.</summary>
+    // Called after the camera and vision were switched
     public static event Action<Transform> Changed;
 
     public static void Set(Transform target, Player_VisionCone vision)
@@ -29,7 +29,6 @@ public class ViewTarget : MonoBehaviour
         Changed?.Invoke(target);
     }
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
         Current = null;

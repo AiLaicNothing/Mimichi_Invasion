@@ -4,12 +4,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Join panel: lists available matches (name, password, players "1/4") with Refresh, Join and Return.
-/// Click a match, then Join. If it has a password, a popup in the middle of the screen asks for it;
-/// wrong password shows an error, correct one joins and opens the Lobby panel.
-/// Put this on the Join panel GameObject.
-/// </summary>
 public class Join_Panel : MonoBehaviour
 {
     [SerializeField] private Main_Menu menu;

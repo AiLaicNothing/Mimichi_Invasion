@@ -5,23 +5,21 @@ using UnityEngine.Networking;
 
 public class Scoreboard_Controller : MonoBehaviour
 {
-    private const string top100Url = "http://localhost/Progra26-2-Promedio2/ShowTop10.php";
+    private const string url = "https://progra262jpgrupo2.samidareno.com/ShowScoreboard.php";
 
-    private const string showHistory = "http://localhost/Progra26-2-Promedio2/ShowWinners.php";
-
-    public void GetTop10(Action<ScoreArrayModel> callback)
+    // _mode: 0 = singleplayer, 1 = multiplayer
+    public void GetScoreboard(int _mode, Action<ScoreArrayModel> callback)
     {
-        StartCoroutine(Send(top100Url, callback));
+        StartCoroutine(Send(_mode, callback));
     }
 
-    public void GetWinners(Action<ScoreArrayModel> callback)
+    private IEnumerator Send(int _mode, Action<ScoreArrayModel> callback)
     {
-        StartCoroutine(Send(showHistory, callback));
-    }
+        WWWForm form = new WWWForm();
 
-    private IEnumerator Send(string url, Action<ScoreArrayModel> callback)
-    {
-        using (UnityWebRequest www = UnityWebRequest.Get(url))
+        form.AddField("_mode", _mode);
+
+        using (UnityWebRequest www = UnityWebRequest.Post(url, form))
         {
             yield return www.SendWebRequest();
 

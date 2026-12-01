@@ -2,21 +2,15 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 /// <summary>
-/// Player field of view (Escape From Duckov style).
+/// Player field of view
 ///
 ///  - Front cone (viewAngle, default 90°)          -> fully clear.
-///  - Sides up to peripheralAngle (default 180°)   -> visible but blurry / a bit darker.
-///  - The 180° behind the player                   -> hidden (dark, enemies invisible).
-///  - Walls block the view (rays on obstacleMask).
+///  - Sides up to peripheralAngle (default 180°)   -> visible but blurry 
+///  - The 180° behind the player                   -> hidden 
+///  - objects in obstacleLayer block view.
 ///  - A small awareness circle around the player is always visible.
-///
-/// The visuals are drawn by the "Mimichi/VisionCone" shader through URP's
-/// Full Screen Pass Renderer Feature. This component only feeds it data
-/// (global shader values + a 1D "distance to wall per angle" texture).
-///
-/// Put it on the Player. Enemies get a Vision_Hideable so they vanish when not seen.
 /// </summary>
-[DisallowMultipleComponent]
+/// 
 public class Player_VisionCone : MonoBehaviour
 {
     public static Player_VisionCone Instance { get; private set; }
@@ -86,8 +80,6 @@ public class Player_VisionCone : MonoBehaviour
     public float PeripheralAngle => peripheralAngle;
     public float ViewRange => viewRange;
 
-    // ---------- Unity ----------
-
     private void Awake()
     {
         health = GetComponent<Player_Health>();
@@ -98,7 +90,6 @@ public class Player_VisionCone : MonoBehaviour
     {
         Instance = this;
 
-        // Start where the previous view was and glide to our player (spectate switch).
         Vector3 targetOrigin = GetTargetOrigin();
         Vector3 targetForward = GetTargetForward();
         if (hasLastView && switchTransitionTime > 0f && (lastViewOrigin - targetOrigin).sqrMagnitude > 0.01f)
@@ -168,7 +159,6 @@ public class Player_VisionCone : MonoBehaviour
         PushGlobals();
     }
 
-    /// <summary>Dead: lock the view where the player fell. Revived: follow the body again.</summary>
     private void UpdateFrozen()
     {
         bool dead = health != null && health.IsDead;
@@ -193,10 +183,8 @@ public class Player_VisionCone : MonoBehaviour
 
     // ---------- Public queries (same math as the shader) ----------
 
-    /// <summary>True if the point is in the clear cone OR the blurry periphery, and not behind a wall.</summary>
     public bool CanSee(Vector3 worldPoint) => GetVisibility(worldPoint) > 0.01f;
 
-    /// <summary>1 = clear cone, 0.5 = periphery, 0 = hidden.</summary>
     public float GetVisibility(Vector3 worldPoint)
     {
         if (!isActiveAndEnabled || IsEffectOff) return 1f;
@@ -218,7 +206,6 @@ public class Player_VisionCone : MonoBehaviour
             else return 0f;
         }
 
-        // Walls in the way?
         if (dist > 0.05f && Physics.Raycast(eye, flat / dist, out RaycastHit hit, dist, obstacleMask, QueryTriggerInteraction.Ignore))
         {
             if (hit.distance + wallBleed < dist) return 0f;
@@ -227,9 +214,6 @@ public class Player_VisionCone : MonoBehaviour
         return result;
     }
 
-    // ---------- Internals ----------
-
-    /// <summary>The effect stays on while dead (frozen view). Kept as a hook for future cases.</summary>
     private bool IsEffectOff => false;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -262,10 +246,9 @@ public class Player_VisionCone : MonoBehaviour
         occlusionDistances = new float[rayCount];
     }
 
-    /// <summary>
-    /// One flat ray per texel, all around the player. Texel i covers angle (i + 0.5) / N * 360°,
-    /// measured from +X toward +Z (matches atan2(z, x) in the shader).
-    /// </summary>
+    // One flat ray per texel, all around the player. Texel i covers angle (i + 0.5) / N * 360°,
+    // measured from +X toward +Z (matches atan2(z, x) in the shader).
+
     private void CastRays()
     {
         if (occlusionTex == null || occlusionTex.width != rayCount) CreateTexture();

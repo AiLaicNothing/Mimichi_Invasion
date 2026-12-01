@@ -10,7 +10,7 @@ using UnityEngine;
 /// Uses Renderer.forceRenderingOff, so it never fights with other scripts
 /// that enable/disable renderers.
 /// </summary>
-[DisallowMultipleComponent]
+
 public class Vision_Hideable : MonoBehaviour
 {
     [Tooltip("Keep showing for this long after leaving the view (avoids flicker at the edges).")]

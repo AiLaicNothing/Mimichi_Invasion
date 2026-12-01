@@ -26,21 +26,17 @@ public class Player_Health : NetworkBehaviour, IDamageable
     public float MaxHealth => maxHealth;
     public bool FriendlyFire => friendlyFire;
 
-    /// <summary>Direction of the hit that killed this player (for the ragdoll launch).</summary>
     public Vector3 LastHitDirection { get; private set; }
-    /// <summary>Client id of the player who last hurt us (ulong.MaxValue = not a player).</summary>
     public ulong LastAttackerId { get; private set; } = ulong.MaxValue;
 
     public event Action<float, float> OnHealthChanged;
     public event Action OnDied;
-    /// <summary>Fired once on every machine when this player comes back to life.</summary>
     public event Action OnRevived;
 
     [Header("Revive")]
     [Tooltip("Seconds of invulnerability after being revived.")]
     [SerializeField, Min(0f)] private float reviveInvulnerability = 2f;
 
-    /// <summary>Owner (or offline) controls this player's health.</summary>
     private bool IsLocalAuthority => !IsSpawned || IsOwner;
 
     private void Awake()
@@ -61,10 +57,6 @@ public class Player_Health : NetworkBehaviour, IDamageable
         netHealth.OnValueChanged -= HandleNetHealthChanged;
     }
 
-    /// <summary>
-    /// Ignore damage for <paramref name="duration"/> seconds.
-    /// Overlapping calls keep the longest one (never shortens an existing invulnerability).
-    /// </summary>
     public void SetInvulnerable(float duration)
     {
         invulnerableUntil = Mathf.Max(invulnerableUntil, Time.time + duration);
@@ -84,20 +76,15 @@ public class Player_Health : NetworkBehaviour, IDamageable
         }
         else if (IsServer)
         {
-            // Server-side enemy hit a remote player's body: tell its owner.
             DamageOwnerRpc(damage, hitDirection, ulong.MaxValue);
         }
-        // Otherwise: a client's local copy of somebody else -> ignored (no double hits).
     }
 
     // ------------------------------------------------------------------ knockback (boss dash, explosions...)
 
-    /// <summary>
-    /// Pushes this player. Call from anywhere: the owner applies it, the host forwards it to the owner.
-    /// Ignored while dead or invulnerable (a well-timed dash dodges it).
-    /// </summary>
-    /// <param name="velocity">Push direction * speed (flat).</param>
-    /// <param name="duration">Seconds for the push to fade out.</param>
+    // Pushes this player. Call from anywhere: the owner applies it, the host forwards it to the owner.
+    // Ignored while dead or invulnerable
+
     public void ApplyKnockback(Vector3 velocity, float duration)
     {
         if (duration <= 0f || velocity.sqrMagnitude < 0.0001f) return;
@@ -115,12 +102,8 @@ public class Player_Health : NetworkBehaviour, IDamageable
         if (TryGetComponent(out Player_Controller controller)) controller.ApplyKnockback(velocity, duration);
     }
 
-    // ------------------------------------------------------------------ damage from players (friendly fire)
+    // Friendly Fire
 
-    /// <summary>
-    /// Called on the shooter's machine when their bullet / explosion hits this player.
-    /// </summary>
-    /// <param name="attacker">The shooter's player object (used to skip self-hits).</param>
     public void TakeDamageFromPlayer(float damage, Vector3 hitPoint, Vector3 hitDirection, GameObject attacker)
     {
         if (!friendlyFire || damage <= 0) return;
@@ -140,7 +123,6 @@ public class Player_Health : NetworkBehaviour, IDamageable
         ApplyDamage(damage, hitDirection, attackerId);
     }
 
-    // ------------------------------------------------------------------ authority side
 
     private void ApplyDamage(float damage, Vector3 hitDirection, ulong attackerId)
     {
@@ -163,12 +145,6 @@ public class Player_Health : NetworkBehaviour, IDamageable
     [Rpc(SendTo.Owner)]
     private void HealOwnerRpc(float amount) => Heal(amount);
 
-    // ------------------------------------------------------------------ revive
-
-    /// <summary>
-    /// Brings a dead player back with <paramref name="healthFraction"/> of max health (0..1).
-    /// Call from the host (e.g. Wave_Manager at wave end) or offline: it is sent to the owner.
-    /// </summary>
     public void Revive(float healthFraction)
     {
         if (!IsDead) return;
@@ -195,8 +171,6 @@ public class Player_Health : NetworkBehaviour, IDamageable
         if (IsSpawned) netHealth.Value = value; // replicated to everyone else
         SetHealth(value);
     }
-
-    // ------------------------------------------------------------------ every machine
 
     private void HandleNetHealthChanged(float previous, float current)
     {
