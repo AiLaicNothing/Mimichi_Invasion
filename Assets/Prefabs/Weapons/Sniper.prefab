@@ -157,18 +157,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 976651249722212807}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 02210e0354015e64cb7543cfc85b2bd5, type: 3}
+  m_Script: {fileID: 11500000, guid: 7c3f1a9e2b5d4e6f8a1b2c3d4e5f6a71, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BasicShotgun
+  m_EditorClassIdentifier: Assembly-CSharp::Basic_Sniper
   data: {fileID: 11400000, guid: 26f71174c4b0e084e970af6d0a229f26, type: 2}
   firePoint: {fileID: 2263036373230420943}
   dropHeight: 0.3
   idleSpinSpeed: 90
-  pelletCount: 6
-  bulletSpread: 25
-  centerBias: 2
-  minRangePercent: 0.6
-  damageFalloff: 0.6
+  maxPierce: 3
+  damageKeptPerPierce: 0.75
 --- !u!1 &6504064904812958928
 GameObject:
   m_ObjectHideFlags: 0
