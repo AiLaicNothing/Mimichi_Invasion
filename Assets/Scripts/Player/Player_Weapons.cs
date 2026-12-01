@@ -1,4 +1,5 @@
 using System;
+using Unity.Netcode;
 using UnityEngine;
 
 /// <summary>
@@ -8,7 +9,7 @@ using UnityEngine;
 /// - R: reload.
 /// All weapon-specific data (fire point, trail, damage, ammo...) lives on the Weapon itself.
 /// </summary>
-public class Player_Weapons : MonoBehaviour
+public class Player_Weapons : NetworkBehaviour
 {
     [Header("Equip")]
     [Tooltip("Child transform (e.g. the hand) where the equipped weapon is attached.")]
@@ -21,7 +22,7 @@ public class Player_Weapons : MonoBehaviour
     [SerializeField] private LayerMask groundMask = 1 << 8;
 
     [Header("Shooting")]
-    [Tooltip("Layers bullets can hit (enemies + walls). Exclude the Player layer.")]
+    [Tooltip("Layers bullets can hit: Ground + Wall + Enemy + Player (Player = friendly fire; you never hit yourself).")]
     [SerializeField] private LayerMask hitMask = ~0;
 
     public Weapon CurrentWeapon { get; private set; }
@@ -32,12 +33,16 @@ public class Player_Weapons : MonoBehaviour
     private Player_InputsReciver inputsReciver;
     private Player_Controller controller;
     private Player_Health health;
+    private Player_Network network;
+
+    private bool IsLocalAuthority => network == null || network.IsLocalAuthority;
 
     private void Awake()
     {
         inputsReciver = GetComponent<Player_InputsReciver>();
         controller = GetComponent<Player_Controller>();
         health = GetComponent<Player_Health>();
+        network = GetComponent<Player_Network>();
 
         if (weaponSocket == null) weaponSocket = transform;
     }
@@ -50,6 +55,7 @@ public class Player_Weapons : MonoBehaviour
 
     private void Update()
     {
+        if (!IsLocalAuthority) return;
         if (health != null && health.IsDead) return;
         if (Pause_Menu.IsPaused) return;
 
@@ -85,10 +91,15 @@ public class Player_Weapons : MonoBehaviour
     {
         if (weapon == null || weapon == CurrentWeapon) return;
 
-        if (CurrentWeapon != null) CurrentWeapon.Drop(GetGroundPosition());
+        if (CurrentWeapon != null)
+        {
+            CurrentWeapon.OnShotFired -= HandleShotFired;
+            CurrentWeapon.Drop(GetGroundPosition());
+        }
 
         CurrentWeapon = weapon;
         CurrentWeapon.Equip(weaponSocket, gameObject);
+        CurrentWeapon.OnShotFired += HandleShotFired;
 
         OnWeaponChanged?.Invoke(CurrentWeapon);
     }
@@ -97,10 +108,27 @@ public class Player_Weapons : MonoBehaviour
     {
         if (CurrentWeapon == null) return;
 
+        CurrentWeapon.OnShotFired -= HandleShotFired;
         CurrentWeapon.Drop(GetGroundPosition());
         CurrentWeapon = null;
 
         OnWeaponChanged?.Invoke(null);
+    }
+
+    // ---------- Network: shot visuals ----------
+
+    private void HandleShotFired(Vector3 muzzle, Vector3[] ends)
+    {
+        // Only the real shooter broadcasts (remote copies never fire for real anyway).
+        if (!IsSpawned || !IsOwner) return;
+        ShotVisualRpc(muzzle, ends);
+    }
+
+    [Rpc(SendTo.NotMe, Delivery = RpcDelivery.Unreliable)]
+    private void ShotVisualRpc(Vector3 muzzle, Vector3[] ends)
+    {
+        // NOTE: weapon pickups are not synced yet, so this plays on whatever weapon our copy holds.
+        if (CurrentWeapon != null) CurrentWeapon.PlayRemoteShot(muzzle, ends, hitMask);
     }
 
     private Vector3 GetGroundPosition() => GetGroundPosition(transform.position);

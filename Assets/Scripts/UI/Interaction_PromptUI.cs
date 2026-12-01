@@ -18,11 +18,16 @@ public class Interaction_PromptUI : MonoBehaviour
 
     private void Start()
     {
-        player = GameObject.FindGameObjectWithTag("Player");
-        if (player != null) interaction = player.GetComponent<Player_Interaction>();
-
-        if (interaction == null) Debug.LogWarning("Interaction_PromptUI: no Player_Interaction on the Player.", this);
         if (promptRoot != null) promptRoot.SetActive(false);
+
+        // The local player spawns over the network, after this UI exists.
+        Player_Network.WhenLocalReady(p =>
+        {
+            if (this == null) return;
+            player = p.gameObject;
+            interaction = p.GetComponent<Player_Interaction>();
+            if (interaction == null) Debug.LogWarning("Interaction_PromptUI: no Player_Interaction on the Player.", this);
+        });
     }
 
     // Polled (not event-driven) so prices / names stay correct while standing in front of something.

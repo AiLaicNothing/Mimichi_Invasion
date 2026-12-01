@@ -39,8 +39,8 @@ public class Death_UI : MonoBehaviour
 
     public static bool IsShowing { get; private set; }
 
-    private Player_Health playerHealth;
     private Player_Weapons playerWeapons;
+    private bool gameOver;
 
     private void Awake()
     {
@@ -53,30 +53,28 @@ public class Death_UI : MonoBehaviour
 
     private void Start()
     {
-        GameObject player = GameObject.FindGameObjectWithTag("Player");
-        if (player != null)
-        {
-            playerHealth = player.GetComponent<Player_Health>();
-            playerWeapons = player.GetComponent<Player_Weapons>();
-        }
-
-        if (playerHealth == null)
-        {
-            Debug.LogWarning("Death_UI: no Player_Health found on the Player.", this);
-            return;
-        }
-
-        playerHealth.OnDied += HandlePlayerDied;
+        Player_Network.OnAnyPlayerDied += HandleSomeoneDied;
+        Player_Network.OnPlayerRemoved += HandleSomeoneLeft;
+        Player_Network.WhenLocalReady(p => { if (this != null) playerWeapons = p.Weapons; });
     }
 
     private void OnDestroy()
     {
-        if (playerHealth != null) playerHealth.OnDied -= HandlePlayerDied;
+        Player_Network.OnAnyPlayerDied -= HandleSomeoneDied;
+        Player_Network.OnPlayerRemoved -= HandleSomeoneLeft;
         IsShowing = false;
     }
 
-    private void HandlePlayerDied()
+    private void HandleSomeoneDied(Player_Network who) => CheckTeamWipe();
+
+    // A living teammate disconnecting can leave only dead players behind.
+    private void HandleSomeoneLeft(Player_Network who) => CheckTeamWipe();
+
+    private void CheckTeamWipe()
     {
+        if (gameOver || !Player_Network.AllPlayersDead) return;
+        gameOver = true;
+
         if (Wave_Manager.Instance != null) Wave_Manager.Instance.StopWaves();
         if (Game_Manager.Instance != null) Game_Manager.Instance.OnDefeat();
 
@@ -95,6 +93,9 @@ public class Death_UI : MonoBehaviour
         IsShowing = true;
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
+
+        // Only singleplayer / the host can restart the match.
+        if (retryButton != null) retryButton.gameObject.SetActive(Match_Flow.CanRestart);
 
         deathPanel.SetActive(true);
 
@@ -140,14 +141,15 @@ public class Death_UI : MonoBehaviour
 
     public void Retry()
     {
+        if (!Match_Flow.CanRestart) return;
         ResetGlobalState();
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        Match_Flow.Restart();
     }
 
     public void GoToMenu()
     {
         ResetGlobalState();
-        SceneManager.LoadScene(menuSceneName);
+        Match_Flow.QuitToMenu(menuSceneName);
     }
 
     private void ResetGlobalState()

@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// Shows the player's health as text, e.g. "HP 75 / 100".
-/// If no Player_Health is assigned, it finds the object tagged "Player".
+/// If no Player_Health is assigned, it binds to the LOCAL player once it spawns.
 /// </summary>
 public class Player_HealthUI : MonoBehaviour
 {
@@ -21,18 +21,16 @@ public class Player_HealthUI : MonoBehaviour
 
     private void Start()
     {
-        if (playerHealth == null)
-        {
-            GameObject player = GameObject.FindGameObjectWithTag("Player");
-            if (player != null) playerHealth = player.GetComponent<Player_Health>();
-        }
+        if (playerHealth != null) Bind(playerHealth);
+        else Player_Network.WhenLocalReady(p => { if (this != null) Bind(p.Health); });
+    }
 
-        if (playerHealth == null)
-        {
-            Debug.LogWarning("Player_HealthUI: no Player_Health found.", this);
-            return;
-        }
+    private void Bind(Player_Health health)
+    {
+        if (health == null) return;
+        if (playerHealth != null) playerHealth.OnHealthChanged -= UpdateHealth;
 
+        playerHealth = health;
         playerHealth.OnHealthChanged += UpdateHealth;
         UpdateHealth(playerHealth.CurrentHealth, playerHealth.MaxHealth);
     }

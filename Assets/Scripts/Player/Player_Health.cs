@@ -1,25 +1,58 @@
 using System;
+using System.Globalization;
+using Unity.Netcode;
+using Unity.Services.Qos.V2.Models;
 using UnityEngine;
 
-public class Player_Health : MonoBehaviour, IDamageable
+public class Player_Health : NetworkBehaviour, IDamageable
 {
     [SerializeField] private float maxHealth = 100f;
+
+    [Header("Friendly Fire")]
+    [Tooltip("Can players hurt each other?")]
+    [SerializeField] private bool friendlyFire = true;
+    [Tooltip("Damage multiplier for hits coming from another player. 1 = full damage.")]
+    [SerializeField, Min(0f)] private float friendlyFireMultiplier = 1f;
+
+    private readonly NetworkVariable<float> netHealth = new NetworkVariable<float>(
+        100f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
     private float currentHealth;
     private float invulnerableUntil;
 
     public bool IsDead => currentHealth <= 0;
-    /// <summary>While true, all damage is ignored (dash i-frames, respawn, etc.).</summary>
     public bool IsInvulnerable => Time.time < invulnerableUntil;
     public float CurrentHealth => currentHealth;
     public float MaxHealth => maxHealth;
+    public bool FriendlyFire => friendlyFire;
 
-    /// <summary>(current, max) — hook a health bar here.</summary>
+    /// <summary>Direction of the hit that killed this player (for the ragdoll launch).</summary>
+    public Vector3 LastHitDirection { get; private set; }
+    /// <summary>Client id of the player who last hurt us (ulong.MaxValue = not a player).</summary>
+    public ulong LastAttackerId { get; private set; } = ulong.MaxValue;
+
     public event Action<float, float> OnHealthChanged;
     public event Action OnDied;
+
+    /// <summary>Owner (or offline) controls this player's health.</summary>
+    private bool IsLocalAuthority => !IsSpawned || IsOwner;
 
     private void Awake()
     {
         currentHealth = maxHealth;
+    }
+
+    public override void OnNetworkSpawn()
+    {
+        if (IsOwner) netHealth.Value = currentHealth;
+        else SetHealth(netHealth.Value);
+
+        netHealth.OnValueChanged += HandleNetHealthChanged;
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        netHealth.OnValueChanged -= HandleNetHealthChanged;
     }
 
     /// <summary>
@@ -31,27 +64,100 @@ public class Player_Health : MonoBehaviour, IDamageable
         invulnerableUntil = Mathf.Max(invulnerableUntil, Time.time + duration);
     }
 
-    public void TakeDamage(float damage)
+    // ------------------------------------------------------------------ damage from enemies / world
+
+    public void TakeDamage(float damage) => TakeDamage(damage, transform.position, Vector3.zero);
+
+    public void TakeDamage(float damage, Vector3 hitPoint, Vector3 hitDirection)
+    {
+        if (damage <= 0) return;
+
+        if (IsLocalAuthority)
+        {
+            ApplyDamage(damage, hitDirection, ulong.MaxValue);
+        }
+        else if (IsServer)
+        {
+            // Server-side enemy hit a remote player's body: tell its owner.
+            DamageOwnerRpc(damage, hitDirection, ulong.MaxValue);
+        }
+        // Otherwise: a client's local copy of somebody else -> ignored (no double hits).
+    }
+
+    // ------------------------------------------------------------------ damage from players (friendly fire)
+
+    /// <summary>
+    /// Called on the shooter's machine when their bullet / explosion hits this player.
+    /// </summary>
+    /// <param name="attacker">The shooter's player object (used to skip self-hits).</param>
+    public void TakeDamageFromPlayer(float damage, Vector3 hitPoint, Vector3 hitDirection, GameObject attacker)
+    {
+        if (!friendlyFire || damage <= 0) return;
+        damage *= friendlyFireMultiplier;
+
+        ulong attackerId = ulong.MaxValue;
+        if (attacker != null && attacker.TryGetComponent(out NetworkObject attackerNet) && attackerNet.IsSpawned)
+            attackerId = attackerNet.OwnerClientId;
+
+        if (IsLocalAuthority) ApplyDamage(damage, hitDirection, attackerId);
+        else DamageOwnerRpc(damage, hitDirection, attackerId);
+    }
+
+    [Rpc(SendTo.Owner)]
+    private void DamageOwnerRpc(float damage, Vector3 hitDirection, ulong attackerId)
+    {
+        ApplyDamage(damage, hitDirection, attackerId);
+    }
+
+    // ------------------------------------------------------------------ authority side
+
+    private void ApplyDamage(float damage, Vector3 hitDirection, ulong attackerId)
     {
         if (IsDead || IsInvulnerable) return;
 
-        currentHealth = Mathf.Max(0, currentHealth - damage);
-        OnHealthChanged?.Invoke(currentHealth, maxHealth);
+        if (hitDirection.sqrMagnitude > 0.001f) LastHitDirection = hitDirection.normalized;
+        LastAttackerId = attackerId;
 
-        if (currentHealth <= 0) OnDead();
+        SetHealthAuthority(Mathf.Max(0, currentHealth - damage));
     }
 
     public void Heal(float amount)
     {
-        if (IsDead) return;
+        if (IsDead || amount <= 0) return;
 
-        currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
+        if (IsLocalAuthority) SetHealthAuthority(Mathf.Min(maxHealth, currentHealth + amount));
+        else HealOwnerRpc(amount);
+    }
+
+    [Rpc(SendTo.Owner)]
+    private void HealOwnerRpc(float amount) => Heal(amount);
+
+    private void SetHealthAuthority(float value)
+    {
+        if (IsSpawned) netHealth.Value = value; // replicated to everyone else
+        SetHealth(value);
+    }
+
+    // ------------------------------------------------------------------ every machine
+
+    private void HandleNetHealthChanged(float previous, float current)
+    {
+        if (IsOwner) return; // owner already applied it locally
+        SetHealth(current);
+    }
+
+    private void SetHealth(float value)
+    {
+        bool wasDead = IsDead;
+        currentHealth = value;
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
+
+        if (!wasDead && IsDead) OnDead();
     }
 
     private void OnDead()
     {
-        Debug.Log("Player died");
+        Debug.Log($"{name} died");
         OnDied?.Invoke();
     }
 }

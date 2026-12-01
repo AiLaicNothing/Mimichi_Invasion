@@ -23,10 +23,30 @@ public class Basic_Launcher : Weapon
     protected override void Fire(Vector3 direction, LayerMask hitMask)
     {
         direction = ApplySpread(direction, data.spreadAngle).normalized;
+        RecordShot(FirePoint.position + direction * data.range);
+        Launch(FirePoint.position, direction, hitMask, false);
+    }
 
+    /// <summary>Another player fired: launch a harmless copy so we see it fly and explode.</summary>
+    public override void PlayRemoteShot(Vector3 origin, Vector3[] ends, LayerMask hitMask)
+    {
+        PlayShootSfx();
+        if (ends == null) return;
+
+        foreach (Vector3 end in ends)
+        {
+            Vector3 dir = end - origin;
+            dir.y = 0f;
+            if (dir.sqrMagnitude < 0.0001f) continue;
+            Launch(origin, dir.normalized, hitMask, true);
+        }
+    }
+
+    private void Launch(Vector3 origin, Vector3 direction, LayerMask hitMask, bool visualOnly)
+    {
         Grenade_Projectile grenade = projectilePrefab != null
-            ? Instantiate(projectilePrefab, FirePoint.position, Quaternion.LookRotation(direction))
-            : Grenade_Projectile.CreateDefault(FirePoint.position, direction);
+            ? Instantiate(projectilePrefab, origin, Quaternion.LookRotation(direction))
+            : Grenade_Projectile.CreateDefault(origin, direction);
 
         grenade.Launch(new Grenade_Projectile.LaunchParams
         {
@@ -39,6 +59,7 @@ public class Basic_Launcher : Weapon
             hitMask = hitMask,
             owner = owner,
             damageOwner = damageOwner,
+            visualOnly = visualOnly,
         });
     }
 }

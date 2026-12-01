@@ -6,7 +6,7 @@ using UnityEngine.UI;
 /// Weapon panel: background image + weapon icon + ammo text.
 /// - Icon: uses Weapon_Data.icon. If the weapon has no icon, the Image keeps whatever sprite it already has.
 /// - Ammo: "12 / 48", "RELOADING..." while reloading, "--" when unarmed.
-/// If no Player_Weapons is assigned, it finds the object tagged "Player".
+/// If no Player_Weapons is assigned, it binds to the LOCAL player once it spawns.
 /// </summary>
 public class Weapon_UI : MonoBehaviour
 {
@@ -31,18 +31,16 @@ public class Weapon_UI : MonoBehaviour
 
     private void Start()
     {
-        if (playerWeapons == null)
-        {
-            GameObject player = GameObject.FindGameObjectWithTag("Player");
-            if (player != null) playerWeapons = player.GetComponent<Player_Weapons>();
-        }
+        if (playerWeapons != null) Bind(playerWeapons);
+        else Player_Network.WhenLocalReady(p => { if (this != null) Bind(p.Weapons); });
+    }
 
-        if (playerWeapons == null)
-        {
-            Debug.LogWarning("Weapon_UI: no Player_Weapons found.", this);
-            return;
-        }
+    private void Bind(Player_Weapons weapons)
+    {
+        if (weapons == null) return;
+        if (playerWeapons != null) playerWeapons.OnWeaponChanged -= SetWeapon;
 
+        playerWeapons = weapons;
         playerWeapons.OnWeaponChanged += SetWeapon;
         SetWeapon(playerWeapons.CurrentWeapon);
     }

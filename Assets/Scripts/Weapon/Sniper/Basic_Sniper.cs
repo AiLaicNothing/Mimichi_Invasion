@@ -52,7 +52,7 @@ public class Basic_Sniper : Weapon
             // Several colliders on the same enemy only count once.
             if (!alreadyHit.Add(damageable)) continue;
 
-            damageable.TakeDamage(damage, hit.point, direction);
+            Damage_Utils.Apply(damageable, damage, hit.point, direction, owner);
             damage *= damageKeptPerPierce;
             pierced++;
 

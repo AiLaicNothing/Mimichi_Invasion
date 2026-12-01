@@ -22,8 +22,8 @@ public class Session_Manager : MonoBehaviour
     public const string PlayerNameProperty = "playerName";
     public const int MinPlayers = 2;
     public const int MaxPlayersLimit = 4;
-    public const int MinPasswordLength = 8;   // Multiplayer Services rule: 8..64 characters
-    public const int MaxPasswordLength = 64;
+    public const int MinPasswordLength = 3;   
+    public const int MaxPasswordLength = 14;
 
     private const string PlayerNamePrefsKey = "mp_player_name";
 

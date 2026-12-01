@@ -20,7 +20,7 @@ using UnityEngine.SceneManagement;
 public class Camera_WallFader : MonoBehaviour
 {
     [Header("References")]
-    [Tooltip("Who must stay visible. Empty = object tagged 'Player'.")]
+    [Tooltip("Who must stay visible. Empty = whoever the camera is watching (local player, or the spectated teammate).")]
     [SerializeField] private Transform target;
     [Tooltip("Empty = Camera on this object, or Camera.main.")]
     [SerializeField] private Camera cam;
@@ -66,6 +66,7 @@ public class Camera_WallFader : MonoBehaviour
     {
         mpb = new MaterialPropertyBlock();
         if (cam == null) cam = GetComponent<Camera>();
+        targetAssigned = target != null;
 
         if (fadeMaterial == null)
         {
@@ -99,7 +100,7 @@ public class Camera_WallFader : MonoBehaviour
     {
         if (fadeMaterial == null) return;
         if (cam == null) cam = Camera.main;
-        if (target == null) FindTarget();
+        FindTarget();
         if (cam == null || target == null) return;
 
         Vector3 origin = target.position + Vector3.up * targetHeight;
@@ -135,10 +136,13 @@ public class Camera_WallFader : MonoBehaviour
 
     // ---------- Internals ----------
 
+    private bool targetAssigned;
+
     private void FindTarget()
     {
-        GameObject p = GameObject.FindGameObjectWithTag("Player");
-        if (p != null) target = p.transform;
+        // A target set in the inspector wins; otherwise follow the camera's current view target.
+        if (targetAssigned) return;
+        target = ViewTarget.Current;
     }
 
     private bool IsWall(Transform t)

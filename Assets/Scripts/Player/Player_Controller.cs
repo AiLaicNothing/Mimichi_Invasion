@@ -44,6 +44,7 @@ public class Player_Controller : MonoBehaviour
     public Vector3 AimDirection { get; private set; } = Vector3.forward;
 
     private Player_Health health;
+    private Player_Network network;
     private Player_InputsReciver inputsReciver;
     private Rigidbody rb;
     private Animator anim;
@@ -53,6 +54,7 @@ public class Player_Controller : MonoBehaviour
     private void Awake()
     {
         health = GetComponent<Player_Health>();
+        network = GetComponent<Player_Network>();
         inputsReciver = GetComponent<Player_InputsReciver>();
         rb = GetComponent<Rigidbody>();
         anim = GetComponentInChildren<Animator>();
@@ -68,8 +70,12 @@ public class Player_Controller : MonoBehaviour
         Cursor.visible = true;
     }
 
+    /// <summary>Only the owner (or offline) moves this body. Remote copies follow the NetworkTransform.</summary>
+    private bool IsLocalAuthority => network == null || network.IsLocalAuthority;
+
     private void Update()
     {
+        if (!IsLocalAuthority) return;
         if (health != null && health.IsDead) return;
         if (Pause_Menu.IsPaused) return;
 
@@ -85,11 +91,9 @@ public class Player_Controller : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (health != null && health.IsDead)
-        {
-            rb.linearVelocity = new Vector3(0, rb.linearVelocity.y, 0);
-            return;
-        }
+        if (!IsLocalAuthority) return;
+        // Dead: Player_Death turned the body into a ragdoll, physics is in charge now.
+        if (health != null && health.IsDead) return;
 
         if (!IsDashing) Movement();
         Rotate();
@@ -169,11 +173,18 @@ public class Player_Controller : MonoBehaviour
         Vector3 dir = moveDirection.sqrMagnitude > 0.01f ? moveDirection.normalized : AimDirection;
         float t = 0f;
 
-        while (t < dashDuration)
+        while (t < dashDuration && (health == null || !health.IsDead))
         {
             rb.linearVelocity = new Vector3(dir.x * dashSpeed, rb.linearVelocity.y, dir.z * dashSpeed);
             t += Time.fixedDeltaTime;
             yield return new WaitForFixedUpdate();
+        }
+
+        if (health != null && health.IsDead)
+        {
+            // Died mid-dash: the ragdoll owns the Rigidbody now, don't touch it.
+            IsDashing = false;
+            yield break;
         }
 
         // Keep a bit of momentum instead of stopping dead; Movement() eases it back to normal speed.

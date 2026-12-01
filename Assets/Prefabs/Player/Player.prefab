@@ -51,6 +51,11 @@ GameObject:
   - component: {fileID: 6011421353022675092}
   - component: {fileID: 4719283746501928374}
   - component: {fileID: 2371372386438936031}
+  - component: {fileID: 7769621003250470851}
+  - component: {fileID: 6056395610839376375}
+  - component: {fileID: 4114310506291409388}
+  - component: {fileID: 7964696008357270445}
+  - component: {fileID: 6647836807351775599}
   m_Layer: 14
   m_Name: Player
   m_TagString: Player
@@ -132,7 +137,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8300340592713444255}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 62899f850307741f2a39c98a8b639597, type: 3}
   m_Name: 
@@ -331,6 +336,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 43ef99660dbc70d498099997576a586a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player_Weapons
+  ShowTopMostFoldoutHeaderGroup: 1
   weaponSocket: {fileID: 3541449903054061271}
   startingWeapon: {fileID: 1118454402918773109, guid: 6121235f1a25abf468188a72d6cfbcb2, type: 3}
   groundMask:
@@ -338,7 +344,7 @@ MonoBehaviour:
     m_Bits: 256
   hitMask:
     serializedVersion: 2
-    m_Bits: 33536
+    m_Bits: 49920
 --- !u!114 &6011421353022675092
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -351,7 +357,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0de153f2c95f453418fdfbf363108f85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player_Health
+  ShowTopMostFoldoutHeaderGroup: 1
   maxHealth: 100
+  friendlyFire: 1
+  friendlyFireMultiplier: 1
 --- !u!114 &4719283746501928374
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -375,7 +384,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8300340592713444255}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c07666198865706468bf5472279df3c5, type: 3}
   m_Name: 
@@ -393,6 +402,128 @@ MonoBehaviour:
   wallBleed: 0.4
   controller: {fileID: 5213414089911435095}
   useBodyRotation: 1
+--- !u!114 &7769621003250470851
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8300340592713444255}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
+  GlobalObjectIdHash: 0
+  InScenePlacedSourceGlobalObjectIdHash: 0
+  m_InScenePlacedDisabledByDefault: 0
+  DeferredDespawnTick: 0
+  Ownership: 1
+  AlwaysReplicateAsRoot: 0
+  SynchronizeTransform: 1
+  m_InScenePlaced: 0
+  ActiveSceneSynchronization: 0
+  SceneMigrationSynchronization: 1
+  SpawnWithObservers: 1
+  DontDestroyWithOwner: 0
+  AutoObjectParentSync: 1
+  SyncOwnerTransformWhenParented: 1
+  AllowOwnerToParent: 0
+--- !u!114 &6056395610839376375
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8300340592713444255}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e96cb6065543e43c4a752faaa1468eb1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.Components.NetworkTransform
+  ShowTopMostFoldoutHeaderGroup: 1
+  NetworkTransformExpanded: 0
+  AutoOwnerAuthorityTickOffset: 1
+  PositionInterpolationType: 0
+  RotationInterpolationType: 0
+  ScaleInterpolationType: 0
+  PositionLerpSmoothing: 1
+  PositionMaxInterpolationTime: 0.1
+  RotationLerpSmoothing: 1
+  RotationMaxInterpolationTime: 0.1
+  ScaleLerpSmoothing: 1
+  ScaleMaxInterpolationTime: 0.1
+  AuthorityMode: 1
+  TickSyncChildren: 0
+  UseUnreliableDeltas: 0
+  SyncPositionX: 1
+  SyncPositionY: 1
+  SyncPositionZ: 1
+  SyncRotAngleX: 1
+  SyncRotAngleY: 1
+  SyncRotAngleZ: 1
+  SyncScaleX: 0
+  SyncScaleY: 0
+  SyncScaleZ: 0
+  PositionThreshold: 0.001
+  RotAngleThreshold: 0.01
+  ScaleThreshold: 0.01
+  UseQuaternionSynchronization: 0
+  UseQuaternionCompression: 0
+  UseHalfFloatPrecision: 0
+  InLocalSpace: 0
+  SwitchTransformSpaceWhenParented: 0
+  Interpolate: 1
+  SlerpPosition: 0
+--- !u!114 &4114310506291409388
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8300340592713444255}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aad986a3e22bcdc47b606c84851892a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Player_Network
+  ShowTopMostFoldoutHeaderGroup: 1
+  hideOutsideView: 1
+--- !u!114 &7964696008357270445
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8300340592713444255}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40274f1e8e4d3c643adfb9bb2d85295d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Player_Death
+  moneyLostOnDeath: 100
+  deadBodyLayer: DeadBody
+  deadBodyIgnore:
+    serializedVersion: 2
+    m_Bits: 180224
+  launchForce: 6
+  launchUpForce: 3
+  launchTorque: 8
+--- !u!114 &6647836807351775599
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8300340592713444255}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6bf4b4def34af5b4c837353760b7e4d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Player_Spectator
+  spectateDelay: 2
+  retargetDelay: 1.5
+  clickToCycle: 0
 --- !u!1 &9014603663335000042
 GameObject:
   m_ObjectHideFlags: 0

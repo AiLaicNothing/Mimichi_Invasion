@@ -20,6 +20,8 @@ public class Grenade_Projectile : MonoBehaviour
         public LayerMask hitMask;
         public GameObject owner;
         public bool damageOwner;
+        /// <summary>Copy of another player's grenade: flies and explodes, but deals no damage.</summary>
+        public bool visualOnly;
     }
 
     [SerializeField] private float collisionRadius = 0.2f;
@@ -75,7 +77,9 @@ public class Grenade_Projectile : MonoBehaviour
         if (exploded) return;
         exploded = true;
 
-        Collider[] hits = Physics.OverlapSphere(center, p.radius, p.hitMask, QueryTriggerInteraction.Ignore);
+        Collider[] hits = p.visualOnly
+            ? System.Array.Empty<Collider>()
+            : Physics.OverlapSphere(center, p.radius, p.hitMask, QueryTriggerInteraction.Ignore);
         var damaged = new HashSet<IDamageable>();
 
         foreach (Collider col in hits)
@@ -93,7 +97,7 @@ public class Grenade_Projectile : MonoBehaviour
             pushDir.y = 0f;
             pushDir = pushDir.sqrMagnitude > 0.0001f ? pushDir.normalized : p.direction;
 
-            damageable.TakeDamage(finalDamage, closest, pushDir);
+            Damage_Utils.Apply(damageable, finalDamage, closest, pushDir, p.owner);
         }
 
         if (explosionVfx != null) Instantiate(explosionVfx, center, Quaternion.identity);

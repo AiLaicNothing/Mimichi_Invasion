@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -30,6 +31,13 @@ public abstract class Weapon : MonoBehaviour, IInteractable
     public event Action<int, int> OnAmmoChanged;
     /// <summary>true = reload started, false = finished or cancelled.</summary>
     public event Action<bool> OnReloadStateChanged;
+    /// <summary>
+    /// (muzzle, end points) — one trigger pull happened. Player_Weapons sends this over the
+    /// network so other players see the tracers / grenades (visual only, no damage).
+    /// </summary>
+    public event Action<Vector3, Vector3[]> OnShotFired;
+
+    private readonly List<Vector3> shotEnds = new List<Vector3>();
 
     protected GameObject owner;
     private float shootTimer;
@@ -87,7 +95,10 @@ public abstract class Weapon : MonoBehaviour, IInteractable
 
         if (data.shootSfx != null) audioSource.PlayOneShot(data.shootSfx);
 
+        Vector3 muzzle = FirePoint.position;
+        shotEnds.Clear();
         Fire(direction, hitMask);
+        if (OnShotFired != null && shotEnds.Count > 0) OnShotFired(muzzle, shotEnds.ToArray());
 
         if (CurrentAmmo <= 0) StartReload();
         return true;
@@ -130,7 +141,7 @@ public abstract class Weapon : MonoBehaviour, IInteractable
             if (damageable != null && !isOwner)
             {
                 float finalDamage = damage * (1f - falloff * (hit.distance / range));
-                damageable.TakeDamage(finalDamage, hit.point, direction);
+                Damage_Utils.Apply(damageable, finalDamage, hit.point, direction, owner);
             }
         }
 
@@ -138,8 +149,35 @@ public abstract class Weapon : MonoBehaviour, IInteractable
         SpawnTrail(origin, hitPoint);
     }
 
-    /// <summary>Plays Weapon_Data.bulletTrailPrefab from origin to hitPoint (if one is assigned).</summary>
     protected void SpawnTrail(Vector3 origin, Vector3 hitPoint)
+    {
+        RecordShot(hitPoint);
+        SpawnTrailVisual(origin, hitPoint);
+    }
+
+    /// <summary>Remembers where a bullet / projectile of the current shot went (for network replication).</summary>
+    protected void RecordShot(Vector3 endPoint) => shotEnds.Add(endPoint);
+
+    // ---------- Remote shots (another player fired: visuals only) ----------
+
+    /// <summary>
+    /// Replays a shot fired by this weapon's owner on another machine: sound + tracers.
+    /// Never deals damage (the shooter's machine already did).
+    /// </summary>
+    public virtual void PlayRemoteShot(Vector3 origin, Vector3[] ends, LayerMask hitMask)
+    {
+        PlayShootSfx();
+        if (ends == null) return;
+
+        foreach (Vector3 end in ends) SpawnTrailVisual(origin, end);
+    }
+
+    protected void PlayShootSfx()
+    {
+        if (data.shootSfx != null && audioSource != null) audioSource.PlayOneShot(data.shootSfx);
+    }
+
+    private void SpawnTrailVisual(Vector3 origin, Vector3 hitPoint)
     {
         if (data.bulletTrailPrefab == null) return;
 
@@ -248,7 +286,6 @@ public abstract class Weapon : MonoBehaviour, IInteractable
         OnAmmoChanged?.Invoke(CurrentAmmo, ReserveAmmo);
     }
 
-    /// <param name="groundPosition">Point on the floor where the weapon should rest.</param>
     public virtual void Drop(Vector3 groundPosition)
     {
         CancelReload();

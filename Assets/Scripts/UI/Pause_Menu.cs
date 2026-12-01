@@ -19,7 +19,6 @@ public class Pause_Menu : MonoBehaviour
     [SerializeField] private string menuSceneName = "MainMenu";
 
     private Player_InputsReciver inputs;
-    private Player_Health health;
 
     private void Awake()
     {
@@ -33,17 +32,13 @@ public class Pause_Menu : MonoBehaviour
     {
         if (inputs == null)
         {
-            GameObject player = GameObject.FindGameObjectWithTag("Player");
-            if (player != null)
-            {
-                inputs = player.GetComponent<Player_InputsReciver>();
-                health = player.GetComponent<Player_Health>();
-            }
+            Player_Network local = Player_Network.Local;
+            if (local != null) inputs = local.GetComponent<Player_InputsReciver>();
             if (inputs == null) return;
         }
 
-        // No pausing once dead: the death screen takes over.
-        if (Death_UI.IsShowing || (health != null && health.IsDead)) return;
+        // The game over screen takes over. (While spectating you can still pause to quit.)
+        if (Death_UI.IsShowing) return;
 
         if (inputs.hasPaused) SetPaused(!IsPaused);
     }
@@ -55,7 +50,7 @@ public class Pause_Menu : MonoBehaviour
     {
         SetPaused(false); // never carry timeScale = 0 into the next scene
         Cursor.lockState = CursorLockMode.None;
-        SceneManager.LoadScene(menuSceneName);
+        Match_Flow.QuitToMenu(menuSceneName); // multiplayer: leaves the session first
     }
 
     private void SetPaused(bool paused)
@@ -64,8 +59,10 @@ public class Pause_Menu : MonoBehaviour
 
         if (pausePanel != null) pausePanel.SetActive(paused);
 
-        Time.timeScale = paused ? 0f : 1f;
-        AudioListener.pause = paused;
+        // Can't freeze time in multiplayer: the match goes on for the others.
+        bool freeze = paused && !Match_Flow.IsOnline;
+        Time.timeScale = freeze ? 0f : 1f;
+        AudioListener.pause = freeze;
 
         Cursor.visible = true;
         Cursor.lockState = paused ? CursorLockMode.None : CursorLockMode.Confined;

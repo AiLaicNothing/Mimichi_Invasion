@@ -14,21 +14,25 @@ public class Player_Interaction : MonoBehaviour
     /// <summary>Closest usable interactable, or null.</summary>
     public IInteractable Current { get; private set; }
 
-    /// <summary>Fired when the focused interactable changes (null = nothing in range).</summary>
     public event Action<IInteractable> OnFocusChanged;
 
     private readonly Collider[] buffer = new Collider[16];
     private Player_InputsReciver inputs;
     private Player_Health health;
+    private Player_Network network;
 
     private void Awake()
     {
         inputs = GetComponent<Player_InputsReciver>();
         health = GetComponent<Player_Health>();
+        network = GetComponent<Player_Network>();
     }
 
     private void Update()
     {
+        // Remote copies never interact: their owner does it on their own machine.
+        if (network != null && !network.IsLocalAuthority) return;
+
         bool blocked = Pause_Menu.IsPaused || (health != null && health.IsDead);
 
         IInteractable nearest = blocked ? null : FindNearest();

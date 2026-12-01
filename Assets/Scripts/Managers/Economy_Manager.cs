@@ -12,7 +12,6 @@ public class Economy_Manager : MonoBehaviour
     [SerializeField] private int startingMoney = 0;
 
     public int Money { get; private set; }
-    /// <summary>Total earned this run (for the death screen / stats).</summary>
     public int TotalEarned { get; private set; }
 
     /// <summary>(newAmount, delta) — delta is negative when spending.</summary>
@@ -44,6 +43,21 @@ public class Economy_Manager : MonoBehaviour
         Money += amount;
         TotalEarned += amount;
         OnMoneyChanged?.Invoke(Money, amount);
+    }
+
+    /// <summary>
+    /// Takes up to <paramref name="amount"/> away (death penalty...). Never goes below 0:
+    /// if you have less than that, you just lose what you have.
+    /// </summary>
+    /// <returns>How much was actually lost.</returns>
+    public int LoseMoney(int amount)
+    {
+        int lost = Mathf.Clamp(amount, 0, Money);
+        if (lost == 0) return 0;
+
+        Money -= lost;
+        OnMoneyChanged?.Invoke(Money, -lost);
+        return lost;
     }
 
     public bool CanAfford(int cost) => Money >= cost;
