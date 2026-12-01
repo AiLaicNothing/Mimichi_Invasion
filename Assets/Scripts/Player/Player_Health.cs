@@ -84,6 +84,31 @@ public class Player_Health : NetworkBehaviour, IDamageable
         // Otherwise: a client's local copy of somebody else -> ignored (no double hits).
     }
 
+    // ------------------------------------------------------------------ knockback (boss dash, explosions...)
+
+    /// <summary>
+    /// Pushes this player. Call from anywhere: the owner applies it, the host forwards it to the owner.
+    /// Ignored while dead or invulnerable (a well-timed dash dodges it).
+    /// </summary>
+    /// <param name="velocity">Push direction * speed (flat).</param>
+    /// <param name="duration">Seconds for the push to fade out.</param>
+    public void ApplyKnockback(Vector3 velocity, float duration)
+    {
+        if (duration <= 0f || velocity.sqrMagnitude < 0.0001f) return;
+
+        if (IsLocalAuthority) ApplyKnockbackLocal(velocity, duration);
+        else if (IsServer) KnockbackOwnerRpc(velocity, duration);
+    }
+
+    [Rpc(SendTo.Owner)]
+    private void KnockbackOwnerRpc(Vector3 velocity, float duration) => ApplyKnockbackLocal(velocity, duration);
+
+    private void ApplyKnockbackLocal(Vector3 velocity, float duration)
+    {
+        if (IsDead || IsInvulnerable) return;
+        if (TryGetComponent(out Player_Controller controller)) controller.ApplyKnockback(velocity, duration);
+    }
+
     // ------------------------------------------------------------------ damage from players (friendly fire)
 
     /// <summary>

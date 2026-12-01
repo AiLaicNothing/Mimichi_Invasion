@@ -51,6 +51,12 @@ public class Player_Controller : MonoBehaviour
 
     private Vector3 moveDirection;
 
+    // Knockback (boss dash...): overrides movement while it fades out.
+    private Vector3 knockbackVelocity;
+    private float knockbackTimer;
+    private float knockbackDuration;
+    public bool IsKnockedBack => knockbackTimer > 0;
+
     private void Awake()
     {
         health = GetComponent<Player_Health>();
@@ -95,7 +101,8 @@ public class Player_Controller : MonoBehaviour
         // Dead: Player_Death turned the body into a ragdoll, physics is in charge now.
         if (health != null && health.IsDead) return;
 
-        if (!IsDashing) Movement();
+        if (knockbackTimer > 0) KnockbackMovement();
+        else if (!IsDashing) Movement();
         Rotate();
     }
 
@@ -133,6 +140,28 @@ public class Player_Controller : MonoBehaviour
         Vector3 newFlat = Vector3.MoveTowards(currentFlat, targetVelocity, acceleration * Time.fixedDeltaTime);
 
         rb.linearVelocity = new Vector3(newFlat.x, rb.linearVelocity.y, newFlat.z);
+    }
+
+    /// <summary>
+    /// Pushes the player with <paramref name="velocity"/>, fading to 0 over <paramref name="duration"/>.
+    /// Owner only: call Player_Health.ApplyKnockback from other machines (it routes it here).
+    /// </summary>
+    public void ApplyKnockback(Vector3 velocity, float duration)
+    {
+        if (duration <= 0f || IsDashing) return;
+
+        velocity.y = 0;
+        knockbackVelocity = velocity;
+        knockbackDuration = duration;
+        knockbackTimer = duration;
+    }
+
+    private void KnockbackMovement()
+    {
+        knockbackTimer -= Time.fixedDeltaTime;
+        float t = knockbackDuration > 0 ? Mathf.Clamp01(knockbackTimer / knockbackDuration) : 0f;
+        Vector3 v = knockbackVelocity * t;
+        rb.linearVelocity = new Vector3(v.x, rb.linearVelocity.y, v.z);
     }
 
     private void UpdateAim()

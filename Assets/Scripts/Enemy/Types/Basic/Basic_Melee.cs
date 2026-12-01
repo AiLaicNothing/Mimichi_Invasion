@@ -29,16 +29,17 @@ public class Basic_Melee : Enemy
 
         // With useAnimationEvent, the animation calls DoDamage() itself during the wind-up.
         yield return new WaitForSeconds(attackWindUp);
+
         if (!useAnimationEvent) DoDamage();
 
         yield return new WaitForSeconds(attackRecovery);
         isAttacking = false;
     }
 
-    /// <summary>Applies the hit. Public so an Animation Event can call it.</summary>
     public void DoDamage()
     {
-        if (IsDead || target == null) return;
+        // Animation Events also fire on clients' copies: only the host (or offline) deals damage.
+        if (!IsAIAuthority || IsDead || target == null) return;
         if (DistanceToTarget > attackRange + hitRangeBonus) return;
 
         IDamageable damageable = target.GetComponentInParent<IDamageable>();

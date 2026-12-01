@@ -9267,6 +9267,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1829604886}
+  - component: {fileID: 1829604887}
   - component: {fileID: 1829604885}
   m_Layer: 0
   m_Name: Wave_Manager
@@ -9287,12 +9288,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f144e9ff057249a43a7603f072dffc7a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Wave_Manager
+  ShowTopMostFoldoutHeaderGroup: 1
   startOnPlay: 1
   firstWaveDelay: 3
   restTime: 15
   baseEnemyCount: 5
   enemiesPerWave: 2
-  maxAlive: 20
+  maxAlive: 35
   spawnInterval: 0.6
   enemies:
   - prefab: {fileID: 4319614081452530385, guid: 0d75e54f6475fab47b45c5f056578021, type: 3}
@@ -9304,8 +9306,9 @@ MonoBehaviour:
   eliteEveryXWaves: 5
   elitePrefabs: []
   elitesPerEliteWave: 1
-  bossEveryXWaves: 10
-  bossPrefabs: []
+  bossEveryXWaves: 1
+  bossPrefabs:
+  - {fileID: 7518475990635455302, guid: 7536cffd2d334a54ba843d7e5826760c, type: 3}
   spawnPoints:
   - {fileID: 269497976}
   - {fileID: 349513058}
@@ -9329,6 +9332,33 @@ Transform:
   - {fileID: 984089563}
   m_Father: {fileID: 2065832913}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1829604887
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1829604884}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
+  GlobalObjectIdHash: 2580069160
+  InScenePlacedSourceGlobalObjectIdHash: 0
+  m_InScenePlacedDisabledByDefault: 0
+  DeferredDespawnTick: 0
+  Ownership: 1
+  AlwaysReplicateAsRoot: 0
+  SynchronizeTransform: 1
+  m_InScenePlaced: 1
+  ActiveSceneSynchronization: 0
+  SceneMigrationSynchronization: 0
+  SpawnWithObservers: 1
+  DontDestroyWithOwner: 0
+  AutoObjectParentSync: 1
+  SyncOwnerTransformWhenParented: 1
+  AllowOwnerToParent: 0
 --- !u!1 &1873461957
 GameObject:
   m_ObjectHideFlags: 0
@@ -10111,7 +10141,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &2065832913
 Transform:
   m_ObjectHideFlags: 0

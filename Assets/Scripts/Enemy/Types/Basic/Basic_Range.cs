@@ -1,9 +1,11 @@
 using System.Collections;
+using Unity.Netcode;
 using UnityEngine;
 
 /// <summary>
 /// Shooter: approaches until it has line of sight inside attackRange, then shoots projectiles.
 /// Backs off if the player gets closer than retreatDistance.
+/// Multiplayer: the host fires the real (damaging) bullet; clients get a visual-only copy.
 /// </summary>
 public class Basic_Range : Enemy
 {
@@ -74,5 +76,17 @@ public class Basic_Range : Enemy
 
         Enemy_Projectile bullet = Instantiate(bulletPrefab, origin, Quaternion.LookRotation(dir));
         bullet.Launch(dir, projectileSpeed, damage, gameObject);
+
+        if (IsSpawned) ShootVisualRpc(origin, dir);
+    }
+
+    /// <summary>Clients: same bullet, but it can't hurt anyone (the host's copy does the damage).</summary>
+    [Rpc(SendTo.NotServer)]
+    private void ShootVisualRpc(Vector3 origin, Vector3 dir)
+    {
+        if (bulletPrefab == null || IsDead) return;
+
+        Enemy_Projectile bullet = Instantiate(bulletPrefab, origin, Quaternion.LookRotation(dir));
+        bullet.Launch(dir, projectileSpeed, 0f, gameObject, dealsDamage: false);
     }
 }

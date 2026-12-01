@@ -3,6 +3,8 @@ using UnityEngine;
 /// <summary>
 /// Straight-flying enemy bullet. Moves manually and sweeps a sphere each frame,
 /// so it never tunnels through thin walls and needs no Rigidbody/Collider.
+/// Multiplayer: NOT a network object. The host spawns the real bullet (deals damage);
+/// clients spawn a visual-only copy (dealsDamage = false) that still stops on walls / players.
 /// </summary>
 public class Enemy_Projectile : MonoBehaviour
 {
@@ -17,16 +19,20 @@ public class Enemy_Projectile : MonoBehaviour
     private float damage;
     private GameObject owner;
     private bool launched;
+    private bool dealsDamage = true;
 
-    public void Launch(Vector3 dir, float projectileSpeed, float projectileDamage, GameObject shooter)
+    /// <param name="lifetimeOverride">Seconds before it disappears (short-range pellets). &lt;= 0 = use the prefab's lifetime.</param>
+    public void Launch(Vector3 dir, float projectileSpeed, float projectileDamage, GameObject shooter,
+                       bool dealsDamage = true, float lifetimeOverride = -1f)
     {
+        this.dealsDamage = dealsDamage;
         direction = dir.normalized;
         speed = projectileSpeed;
         damage = projectileDamage;
         owner = shooter;
         launched = true;
 
-        Destroy(gameObject, lifetime);
+        Destroy(gameObject, lifetimeOverride > 0f ? lifetimeOverride : lifetime);
     }
 
     private void Update()
@@ -38,8 +44,11 @@ public class Enemy_Projectile : MonoBehaviour
         if (Physics.SphereCast(transform.position, radius, direction, out RaycastHit hit, step, hitMask, QueryTriggerInteraction.Ignore)
             && (owner == null || !hit.collider.transform.IsChildOf(owner.transform)))
         {
-            IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
-            damageable?.TakeDamage(damage, hit.point, direction);
+            if (dealsDamage)
+            {
+                IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
+                damageable?.TakeDamage(damage, hit.point, direction);
+            }
 
             if (hitVfx != null) Instantiate(hitVfx, hit.point, Quaternion.LookRotation(hit.normal));
             Destroy(gameObject);
