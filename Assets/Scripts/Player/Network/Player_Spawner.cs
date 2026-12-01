@@ -28,10 +28,22 @@ public class Player_Spawner : MonoBehaviour
     [Header("Connection lost")]
     [SerializeField] private string menuSceneName = "MainMenu";
 
-    private NetworkManager net;
+    private static Player_Spawner active;
 
-    private void Start()
+    private NetworkManager net;
+    private bool subscribed;
+
+    private void Awake()
     {
+        if (active != null && active != this)
+        {
+            Debug.LogError($"Player_Spawner: there is more than one in the scene ('{active.name}' and '{name}'). " +
+                           "Only the first one spawns players; remove the extra component.", this);
+            enabled = false;
+            return;
+        }
+        active = this;
+
         if (playerPrefab == null)
         {
             Debug.LogError("Player_Spawner: no player prefab assigned.", this);
@@ -39,6 +51,20 @@ public class Player_Spawner : MonoBehaviour
         }
 
         net = NetworkManager.Singleton;
+        if (net == null || !net.IsListening) return; // singleplayer: spawn in Start
+
+        net.OnClientStopped += HandleNetworkStopped;
+        if (net.IsServer && net.SceneManager != null)
+        {
+            net.SceneManager.OnLoadComplete += HandleClientLoaded;
+            net.SceneManager.OnLoadEventCompleted += HandleLoadEventCompleted;
+        }
+        subscribed = true;
+    }
+
+    private void Start()
+    {
+        if (active != this || playerPrefab == null) return;
 
         if (net == null || !net.IsListening)
         {
@@ -46,17 +72,21 @@ public class Player_Spawner : MonoBehaviour
             return;
         }
 
-        net.OnClientStopped += HandleNetworkStopped;
-
-        if (net.IsServer && net.SceneManager != null)
-            net.SceneManager.OnLoadEventCompleted += HandleLoadEventCompleted;
+        // Safety net (e.g. scene entered some other way): give the host a body if it has none.
+        if (net.IsServer) SpawnFor(NetworkManager.ServerClientId);
     }
 
     private void OnDestroy()
     {
-        if (net == null) return;
+        if (active == this) active = null;
+        if (!subscribed || net == null) return;
+
         net.OnClientStopped -= HandleNetworkStopped;
-        if (net.SceneManager != null) net.SceneManager.OnLoadEventCompleted -= HandleLoadEventCompleted;
+        if (net.SceneManager != null)
+        {
+            net.SceneManager.OnLoadComplete -= HandleClientLoaded;
+            net.SceneManager.OnLoadEventCompleted -= HandleLoadEventCompleted;
+        }
     }
 
     // ------------------------------------------------------------------ spawning
@@ -74,20 +104,29 @@ public class Player_Spawner : MonoBehaviour
         if (timedOut != null && timedOut.Count > 0)
             Debug.LogWarning($"Player_Spawner: {timedOut.Count} client(s) timed out loading the scene and got no player.");
 
-        // Stable order (host first) so everyone gets the same spawn slot every match.
-        var ids = new List<ulong>(completed);
-        ids.Sort();
-
-        for (int i = 0; i < ids.Count; i++) SpawnFor(ids[i], i, ids.Count);
+        // Normally everyone already got a body in HandleClientLoaded; this only fills gaps.
+        foreach (ulong id in completed) SpawnFor(id);
     }
 
-    private void SpawnFor(ulong clientId, int index, int total)
+    /// <summary>One client (or the host itself) finished loading this scene.</summary>
+    private void HandleClientLoaded(ulong clientId, string sceneName, LoadSceneMode mode)
     {
-        if (net.ConnectedClients.TryGetValue(clientId, out NetworkClient client) &&
-            client.PlayerObject != null && client.PlayerObject.IsSpawned)
-            return; // already has a body
+        if (sceneName != gameObject.scene.name) return;
+        SpawnFor(clientId);
+    }
 
-        GetSpawnPose(index, total, out Vector3 pos, out Quaternion rot);
+    private void SpawnFor(ulong clientId)
+    {
+        if (net == null || !net.IsServer) return;
+        if (!net.ConnectedClients.TryGetValue(clientId, out NetworkClient client)) return;
+        if (client.PlayerObject != null && client.PlayerObject.IsSpawned) return; // already has a body
+
+        // Stable slot (host first) so everyone gets the same spawn point every match.
+        var ids = new List<ulong>(net.ConnectedClientsIds);
+        ids.Sort();
+        int index = Mathf.Max(0, ids.IndexOf(clientId));
+
+        GetSpawnPose(index, ids.Count, out Vector3 pos, out Quaternion rot);
 
         GameObject go = Instantiate(playerPrefab, pos, rot);
         NetworkObject netObj = go.GetComponent<NetworkObject>();
@@ -122,6 +161,9 @@ public class Player_Spawner : MonoBehaviour
     }
 
     // ------------------------------------------------------------------ connection lost
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => active = null;
 
     private void HandleNetworkStopped(bool wasHost)
     {
