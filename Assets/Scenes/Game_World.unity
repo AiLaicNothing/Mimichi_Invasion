@@ -9306,7 +9306,7 @@ MonoBehaviour:
   eliteEveryXWaves: 5
   elitePrefabs: []
   elitesPerEliteWave: 1
-  bossEveryXWaves: 1
+  bossEveryXWaves: 5
   bossPrefabs:
   - {fileID: 7518475990635455302, guid: 7536cffd2d334a54ba843d7e5826760c, type: 3}
   spawnPoints:
