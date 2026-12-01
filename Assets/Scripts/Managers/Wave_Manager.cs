@@ -36,6 +36,12 @@ public class Wave_Manager : NetworkBehaviour
     [Tooltip("Rest between waves (seconds).")]
     [SerializeField] private float restTime = 15f;
 
+    [Header("Revive")]
+    [Tooltip("Dead players come back when a wave is cleared.")]
+    [SerializeField] private bool reviveOnWaveComplete = true;
+    [Tooltip("Health revived players get (fraction of max health).")]
+    [SerializeField, Range(0.05f, 1f)] private float reviveHealthFraction = 0.5f;
+
     [Header("Wave Size")]
     [SerializeField] private int baseEnemyCount = 5;
     [Tooltip("Extra enemies added every wave.")]
@@ -194,10 +200,21 @@ public class Wave_Manager : NetworkBehaviour
 
             WavesCompleted++;
             PushState();
+            if (reviveOnWaveComplete) ReviveDeadPlayers();
             onWaveComplete?.Invoke();
             if (IsSpawned) WaveCompleteClientRpc();
 
             yield return Rest();
+        }
+    }
+
+    /// <summary>Host / offline: revive every dead player (each owner applies it on their machine).</summary>
+    private void ReviveDeadPlayers()
+    {
+        foreach (Player_Network p in Player_Network.All)
+        {
+            if (p == null || p.Health == null || !p.Health.IsDead) continue;
+            p.Health.Revive(reviveHealthFraction);
         }
     }
 

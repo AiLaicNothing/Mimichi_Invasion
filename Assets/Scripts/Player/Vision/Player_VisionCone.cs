@@ -49,6 +49,10 @@ public class Player_VisionCone : MonoBehaviour
     [Tooltip("Use the body rotation (smooth) instead of the raw aim direction.")]
     [SerializeField] private bool useBodyRotation = true;
 
+    [Header("Transitions")]
+    [Tooltip("Seconds the view takes to glide to a new player when spectating switches.")]
+    [SerializeField, Min(0f)] private float switchTransitionTime = 0.6f;
+
     private Player_Health health;
     private Texture2D occlusionTex;
     private ushort[] occlusionData;
@@ -62,6 +66,21 @@ public class Player_VisionCone : MonoBehaviour
 
     private Vector3 origin;
     private Vector3 forward = Vector3.forward;
+
+    // Frozen view while dead (the ragdoll tumbles, the view shouldn't).
+    private bool frozen;
+    private Vector3 frozenOrigin;
+    private Vector3 frozenForward = Vector3.forward;
+
+    // Glide from the previous view (another player's cone) to ours.
+    private Vector3 transitionFromOrigin;
+    private Vector3 transitionFromForward;
+    private float transitionTimer;
+
+    // Last view pushed to the shader by ANY cone: where the next active cone glides from.
+    private static bool hasLastView;
+    private static Vector3 lastViewOrigin;
+    private static Vector3 lastViewForward = Vector3.forward;
 
     public float ViewAngle => viewAngle;
     public float PeripheralAngle => peripheralAngle;
@@ -78,7 +97,25 @@ public class Player_VisionCone : MonoBehaviour
     private void OnEnable()
     {
         Instance = this;
-        origin = transform.position;
+
+        // Start where the previous view was and glide to our player (spectate switch).
+        Vector3 targetOrigin = GetTargetOrigin();
+        Vector3 targetForward = GetTargetForward();
+        if (hasLastView && switchTransitionTime > 0f && (lastViewOrigin - targetOrigin).sqrMagnitude > 0.01f)
+        {
+            transitionFromOrigin = lastViewOrigin;
+            transitionFromForward = lastViewForward;
+            transitionTimer = 0f;
+            origin = lastViewOrigin;
+            forward = lastViewForward;
+        }
+        else
+        {
+            transitionTimer = switchTransitionTime;
+            origin = targetOrigin;
+            forward = targetForward;
+        }
+
         CreateTexture();
         RenderPipelineManager.beginCameraRendering += OnBeginCamera;
     }
@@ -103,12 +140,56 @@ public class Player_VisionCone : MonoBehaviour
 
     private void LateUpdate()
     {
-        origin = transform.position;
-        forward = GetFacing();
+        UpdateFrozen();
+
+        Vector3 targetOrigin = GetTargetOrigin();
+        Vector3 targetForward = GetTargetForward();
+
+        if (transitionTimer < switchTransitionTime)
+        {
+            transitionTimer += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(transitionTimer / switchTransitionTime));
+            origin = Vector3.Lerp(transitionFromOrigin, targetOrigin, t);
+            forward = Vector3.Slerp(transitionFromForward, targetForward, t);
+            if (forward.sqrMagnitude < 0.0001f) forward = targetForward;
+            forward.Normalize();
+        }
+        else
+        {
+            origin = targetOrigin;
+            forward = targetForward;
+        }
+
+        hasLastView = true;
+        lastViewOrigin = origin;
+        lastViewForward = forward;
 
         CastRays();
         PushGlobals();
     }
+
+    /// <summary>Dead: lock the view where the player fell. Revived: follow the body again.</summary>
+    private void UpdateFrozen()
+    {
+        bool dead = health != null && health.IsDead;
+        if (dead && !frozen)
+        {
+            frozen = true;
+            frozenOrigin = origin;      // last living view
+            frozenForward = forward;
+        }
+        else if (!dead && frozen)
+        {
+            frozen = false;
+            // Revived (maybe somewhere else): glide from the frozen view.
+            transitionFromOrigin = origin;
+            transitionFromForward = forward;
+            transitionTimer = 0f;
+        }
+    }
+
+    private Vector3 GetTargetOrigin() => frozen ? frozenOrigin : transform.position;
+    private Vector3 GetTargetForward() => frozen ? frozenForward : GetFacing();
 
     // ---------- Public queries (same math as the shader) ----------
 
@@ -148,7 +229,15 @@ public class Player_VisionCone : MonoBehaviour
 
     // ---------- Internals ----------
 
-    private bool IsEffectOff => health != null && health.IsDead;
+    /// <summary>The effect stays on while dead (frozen view). Kept as a hook for future cases.</summary>
+    private bool IsEffectOff => false;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        hasLastView = false;
+        Instance = null;
+    }
 
     private Vector3 GetFacing()
     {

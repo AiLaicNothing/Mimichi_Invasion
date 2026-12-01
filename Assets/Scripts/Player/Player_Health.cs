@@ -33,6 +33,12 @@ public class Player_Health : NetworkBehaviour, IDamageable
 
     public event Action<float, float> OnHealthChanged;
     public event Action OnDied;
+    /// <summary>Fired once on every machine when this player comes back to life.</summary>
+    public event Action OnRevived;
+
+    [Header("Revive")]
+    [Tooltip("Seconds of invulnerability after being revived.")]
+    [SerializeField, Min(0f)] private float reviveInvulnerability = 2f;
 
     /// <summary>Owner (or offline) controls this player's health.</summary>
     private bool IsLocalAuthority => !IsSpawned || IsOwner;
@@ -157,6 +163,33 @@ public class Player_Health : NetworkBehaviour, IDamageable
     [Rpc(SendTo.Owner)]
     private void HealOwnerRpc(float amount) => Heal(amount);
 
+    // ------------------------------------------------------------------ revive
+
+    /// <summary>
+    /// Brings a dead player back with <paramref name="healthFraction"/> of max health (0..1).
+    /// Call from the host (e.g. Wave_Manager at wave end) or offline: it is sent to the owner.
+    /// </summary>
+    public void Revive(float healthFraction)
+    {
+        if (!IsDead) return;
+        float hp = Mathf.Max(1f, maxHealth * Mathf.Clamp01(healthFraction));
+
+        if (IsLocalAuthority) ReviveLocal(hp);
+        else if (IsServer) ReviveOwnerRpc(hp);
+    }
+
+    [Rpc(SendTo.Owner)]
+    private void ReviveOwnerRpc(float hp) => ReviveLocal(hp);
+
+    private void ReviveLocal(float hp)
+    {
+        if (!IsDead) return;
+        LastHitDirection = Vector3.zero;
+        LastAttackerId = ulong.MaxValue;
+        SetInvulnerable(reviveInvulnerability);
+        SetHealthAuthority(hp);
+    }
+
     private void SetHealthAuthority(float value)
     {
         if (IsSpawned) netHealth.Value = value; // replicated to everyone else
@@ -178,6 +211,7 @@ public class Player_Health : NetworkBehaviour, IDamageable
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
 
         if (!wasDead && IsDead) OnDead();
+        else if (wasDead && !IsDead) OnRevived?.Invoke();
     }
 
     private void OnDead()

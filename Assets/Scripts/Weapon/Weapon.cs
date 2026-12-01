@@ -27,6 +27,14 @@ public abstract class Weapon : MonoBehaviour, IInteractable
     public bool IsReloading { get; private set; }
     public bool IsEquipped => owner != null;
 
+    /// <summary>
+    /// Optional: decides how this weapon is picked up (Weapon_Crate sets it so the host
+    /// picks who gets a crate weapon in multiplayer). Null = normal pickup.
+    /// </summary>
+    public IPickupGate PickupGate { get; set; }
+
+    private Coroutine launchRoutine;
+
     /// <summary>(currentAmmo, reserveAmmo) — hook UI here.</summary>
     public event Action<int, int> OnAmmoChanged;
     /// <summary>true = reload started, false = finished or cancelled.</summary>
@@ -263,10 +271,13 @@ public abstract class Weapon : MonoBehaviour, IInteractable
         return $"Pick up {weaponName}";
     }
 
-    public bool CanInteract(GameObject interactor) => !IsEquipped;
+    public bool CanInteract(GameObject interactor) =>
+        !IsEquipped && (PickupGate == null || PickupGate.CanPickup(this, interactor));
 
     public void Interact(GameObject interactor)
     {
+        if (PickupGate != null && PickupGate.TryHandlePickup(this, interactor)) return;
+
         Player_Weapons weapons = interactor.GetComponent<Player_Weapons>();
         if (weapons != null) weapons.Equip(this);
     }
@@ -275,6 +286,7 @@ public abstract class Weapon : MonoBehaviour, IInteractable
 
     public virtual void Equip(Transform socket, GameObject newOwner)
     {
+        StopLaunch();
         owner = newOwner;
 
         SetPhysicsActive(false);
@@ -286,8 +298,45 @@ public abstract class Weapon : MonoBehaviour, IInteractable
         OnAmmoChanged?.Invoke(CurrentAmmo, ReserveAmmo);
     }
 
+    /// <summary>
+    /// Throws the weapon (lying in the world) in an arc to <paramref name="groundPosition"/>.
+    /// Scripted, not physics, so it lands on the same spot on every machine.
+    /// </summary>
+    public void LaunchTo(Vector3 groundPosition, float duration, float arcHeight)
+    {
+        if (IsEquipped) return;
+        StopLaunch();
+        launchRoutine = StartCoroutine(LaunchRoutine(groundPosition + Vector3.up * dropHeight, duration, arcHeight));
+    }
+
+    private IEnumerator LaunchRoutine(Vector3 end, float duration, float arcHeight)
+    {
+        Vector3 start = transform.position;
+        float t = 0f;
+
+        while (t < duration && !IsEquipped)
+        {
+            t += Time.deltaTime;
+            float k = Mathf.Clamp01(t / Mathf.Max(0.01f, duration));
+            Vector3 p = Vector3.Lerp(start, end, k);
+            p.y += Mathf.Sin(k * Mathf.PI) * arcHeight; // up and down
+            transform.position = p;
+            yield return null;
+        }
+
+        if (!IsEquipped) transform.position = end;
+        launchRoutine = null;
+    }
+
+    private void StopLaunch()
+    {
+        if (launchRoutine != null) StopCoroutine(launchRoutine);
+        launchRoutine = null;
+    }
+
     public virtual void Drop(Vector3 groundPosition)
     {
+        StopLaunch();
         CancelReload();
         owner = null;
 

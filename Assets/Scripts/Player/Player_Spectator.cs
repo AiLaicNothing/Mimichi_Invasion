@@ -49,6 +49,7 @@ public class Player_Spectator : MonoBehaviour
     private void OnEnable()
     {
         health.OnDied += HandleOwnDeath;
+        health.OnRevived += HandleOwnRevived;
         Player_Network.OnAnyPlayerDied += HandleSomeoneDied;
         Player_Network.OnPlayerRemoved += HandlePlayerRemoved;
     }
@@ -56,6 +57,7 @@ public class Player_Spectator : MonoBehaviour
     private void OnDisable()
     {
         health.OnDied -= HandleOwnDeath;
+        health.OnRevived -= HandleOwnRevived;
         Player_Network.OnAnyPlayerDied -= HandleSomeoneDied;
         Player_Network.OnPlayerRemoved -= HandlePlayerRemoved;
 
@@ -83,6 +85,13 @@ public class Player_Spectator : MonoBehaviour
     {
         if (!IsLocalPlayer) return;
         Schedule(spectateDelay);
+    }
+
+    // Back in the game: camera and vision return to our own player.
+    private void HandleOwnRevived()
+    {
+        if (!IsLocalPlayer) return;
+        StopSpectating(); // also points the camera / vision back at us
     }
 
     private void HandleSomeoneDied(Player_Network who)

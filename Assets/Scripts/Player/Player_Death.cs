@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using Unity.Netcode.Components;
 using UnityEngine;
+using UnityEngine.AI;
 
 /// <summary>
 /// What happens to a player's body when they die.
@@ -30,6 +32,10 @@ public class Player_Death : MonoBehaviour
     [SerializeField] private float launchUpForce = 3f;
     [SerializeField] private float launchTorque = 8f;
 
+    [Header("Revive")]
+    [Tooltip("How far to look for walkable ground around the body when standing back up.")]
+    [SerializeField] private float reviveGroundSearch = 4f;
+
     /// <summary>Money actually lost on the last death (local player only).</summary>
     public int LastMoneyLost { get; private set; }
 
@@ -46,6 +52,7 @@ public class Player_Death : MonoBehaviour
     private RigidbodyConstraints originalConstraints;
     private LayerMask originalRbExclude;
     private bool ragdolled;
+    private float pivotHeight = 1f; // transform.position.y - feet, measured standing
 
     private bool IsLocalAuthority => network == null || network.IsLocalAuthority;
 
@@ -55,10 +62,29 @@ public class Player_Death : MonoBehaviour
         network = GetComponent<Player_Network>();
         rb = GetComponent<Rigidbody>();
         anim = GetComponentInChildren<Animator>();
+
+        // Measured while standing, so revive puts the feet back on the ground.
+        Collider body = GetComponent<Collider>();
+        if (body != null)
+        {
+            float h = transform.position.y - body.bounds.min.y;
+            if (h > 0.05f) pivotHeight = h;
+        }
     }
 
-    private void OnEnable() => health.OnDied += HandleDied;
-    private void OnDisable() => health.OnDied -= HandleDied;
+    private void OnEnable()
+    {
+        health.OnDied += HandleDied;
+        health.OnRevived += HandleRevived;
+    }
+
+    private void OnDisable()
+    {
+        health.OnDied -= HandleDied;
+        health.OnRevived -= HandleRevived;
+    }
+
+    private void HandleRevived() => RestoreBody();
 
     private void HandleDied()
     {
@@ -130,13 +156,36 @@ public class Player_Death : MonoBehaviour
         if (rb == null) return;
 
         rb.excludeLayers = originalRbExclude;
-        if (IsLocalAuthority)
-        {
-            rb.linearVelocity = Vector3.zero;
-            rb.angularVelocity = Vector3.zero;
-            rb.constraints = originalConstraints;
-            transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
-        }
+        if (!IsLocalAuthority) return; // remote copies get the new pose from the NetworkTransform
+
+        rb.linearVelocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
+        rb.constraints = originalConstraints;
+
+        // Stand up where the body lies, feet on walkable ground, facing the same way.
+        Vector3 forward = transform.forward;
+        forward.y = 0f;
+        Quaternion rot = forward.sqrMagnitude > 0.001f ? Quaternion.LookRotation(forward) : Quaternion.identity;
+        Vector3 pos = GetStandPosition(transform.position);
+
+        rb.position = pos;
+        rb.rotation = rot;
+        transform.SetPositionAndRotation(pos, rot);
+
+        // Snap for everyone instead of sliding from the corpse.
+        if (network != null && network.IsSpawned && TryGetComponent(out NetworkTransform nt))
+            nt.Teleport(pos, rot, transform.localScale);
+    }
+
+    private Vector3 GetStandPosition(Vector3 from)
+    {
+        if (NavMesh.SamplePosition(from, out NavMeshHit hit, reviveGroundSearch, NavMesh.AllAreas))
+            return hit.position + Vector3.up * pivotHeight;
+
+        if (Physics.Raycast(from + Vector3.up * 2f, Vector3.down, out RaycastHit ground, 10f, ~deadBodyIgnore, QueryTriggerInteraction.Ignore))
+            return ground.point + Vector3.up * pivotHeight;
+
+        return from + Vector3.up * pivotHeight;
     }
 
     private static void SetLayerRecursive(GameObject obj, int layer)
