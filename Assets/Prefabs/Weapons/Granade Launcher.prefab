@@ -157,18 +157,18 @@ MonoBehaviour:
   m_GameObject: {fileID: 976651249722212807}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b15c03a951be8b7418687aaa4aa7efe9, type: 3}
+  m_Script: {fileID: 11500000, guid: 02210e0354015e64cb7543cfc85b2bd5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Basic_Launcher
+  m_EditorClassIdentifier: Assembly-CSharp::BasicShotgun
   data: {fileID: 11400000, guid: 2e88b0b8fb66c294e99f7760bc194825, type: 2}
   firePoint: {fileID: 2263036373230420943}
   dropHeight: 0.3
   idleSpinSpeed: 90
-  projectilePrefab: {fileID: 0}
-  projectileSpeed: 18
-  explosionRadius: 3.5
-  explosionFalloff: 0.6
-  damageOwner: 0
+  pelletCount: 6
+  bulletSpread: 25
+  centerBias: 2
+  minRangePercent: 0.6
+  damageFalloff: 0.6
 --- !u!1 &6504064904812958928
 GameObject:
   m_ObjectHideFlags: 0

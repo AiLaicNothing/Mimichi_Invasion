@@ -135,16 +135,12 @@ public abstract class Weapon : MonoBehaviour, IInteractable
         }
 
         Debug.DrawLine(origin, hitPoint, Color.yellow, 0.1f);
-        SpawnTrail(origin, hitPoint);
-    }
 
-    /// <summary>Plays Weapon_Data.bulletTrailPrefab from origin to hitPoint (if one is assigned).</summary>
-    protected void SpawnTrail(Vector3 origin, Vector3 hitPoint)
-    {
-        if (data.bulletTrailPrefab == null) return;
-
-        TrailRenderer trail = Instantiate(data.bulletTrailPrefab, origin, Quaternion.identity);
-        StartCoroutine(MoveTrail(trail, hitPoint));
+        if (data.bulletTrailPrefab != null)
+        {
+            TrailRenderer trail = Instantiate(data.bulletTrailPrefab, origin, Quaternion.identity);
+            StartCoroutine(MoveTrail(trail, hitPoint));
+        }
     }
 
     private IEnumerator MoveTrail(TrailRenderer trail, Vector3 hitPoint)
