@@ -1,8 +1,4 @@
-/// <summary>
-/// The game's achievements. Each one maps to a Game Jolt trophy.
-/// To add one: add it to the enum, create the trophy on Game Jolt, paste its ID below,
-/// then call GameJolt_Manager.Unlock(Achievement.X) wherever it should unlock.
-/// </summary>
+
 public enum Achievement
 {
     FirstBlood,   // kill your first enemy
