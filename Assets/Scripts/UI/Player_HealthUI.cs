@@ -38,7 +38,7 @@ public class Player_HealthUI : MonoBehaviour
 
     private void UpdateHealth(float current, float max)
     {
-        healthText.text = string.Format(format, Mathf.CeilToInt(current), Mathf.CeilToInt(max));
+        healthText.text = Loc.Format("hud.health", format, Mathf.CeilToInt(current), Mathf.CeilToInt(max));
         healthText.color = max > 0 && current / max <= lowThreshold ? lowColor : normalColor;
     }
 }

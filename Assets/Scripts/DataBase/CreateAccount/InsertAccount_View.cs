@@ -45,19 +45,19 @@ public class InsertAccount_View : MonoBehaviour
 
         if (username.Length == 0 || password.Length == 0 || nickname.Length == 0)
         {
-            messageText.text = "Fill all the fields";
+            messageText.text = Loc.Get("account.fill_fields", "Fill all the fields");
             return;
         }
 
         // Commas are used to separate the squad when saving a multiplayer score
         if (nickname.Contains(","))
         {
-            messageText.text = "The nickname can't have commas";
+            messageText.text = Loc.Get("account.no_commas", "The nickname can't have commas");
             return;
         }
 
         createButton.interactable = false;
-        messageText.text = "Loading...";
+        messageText.text = Loc.Get("common.loading", "Loading...");
 
         controller.SendRequest(username, password, nickname, OnCallback);
     }
@@ -77,7 +77,7 @@ public class InsertAccount_View : MonoBehaviour
         }
         else
         {
-            messageText.text = "Error: the username or nickname is already used";
+            messageText.text = Loc.Get("account.taken", "Error: the username or nickname is already used");
         }
     }
 

@@ -1,0 +1,396 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: UI Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: UI
+  m_TableCollectionNameGuidString: f77749399c3161e4bba72feadda6801e
+  m_Entries:
+  - m_Id: 1201659904
+    m_Key: common.loading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1235214336
+    m_Key: login.fill_fields
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408640
+    m_Key: login.wrong_credentials
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408641
+    m_Key: account.fill_fields
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408642
+    m_Key: account.no_commas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408643
+    m_Key: account.taken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408644
+    m_Key: scoreboard.error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408645
+    m_Key: scoreboard.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408646
+    m_Key: score.saving
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408647
+    m_Key: score.saved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408648
+    m_Key: score.error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408649
+    m_Key: menu.playing_as
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408650
+    m_Key: menu.mp_not_setup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408651
+    m_Key: join.wrong_password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408652
+    m_Key: join.searching
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408653
+    m_Key: join.found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408654
+    m_Key: join.load_error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408655
+    m_Key: join.joining
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408656
+    m_Key: lobby.spaces
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408657
+    m_Key: lobby.not_in_match
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408658
+    m_Key: lobby.host
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408659
+    m_Key: lobby.waiting_host
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408660
+    m_Key: lobby.need_players
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408661
+    m_Key: lobby.starting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408662
+    m_Key: lobby.start_error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408663
+    m_Key: lobby.leaving
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408664
+    m_Key: session.password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408665
+    m_Key: session.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408666
+    m_Key: host.default_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408667
+    m_Key: host.max_players
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408668
+    m_Key: host.need_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408669
+    m_Key: host.password_length
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408670
+    m_Key: host.creating
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408671
+    m_Key: host.create_error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408672
+    m_Key: hud.health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408673
+    m_Key: hud.interact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408674
+    m_Key: hud.you_suffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408675
+    m_Key: hud.dead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408676
+    m_Key: hud.infinite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408677
+    m_Key: prompt.random_weapon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408678
+    m_Key: wave.normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408679
+    m_Key: wave.elite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408680
+    m_Key: wave.boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408681
+    m_Key: death.you_died
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408682
+    m_Key: death.waves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408683
+    m_Key: death.kills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408684
+    m_Key: death.weapon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408685
+    m_Key: death.no_weapon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408686
+    m_Key: spectate.watching
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408687
+    m_Key: spectate.nobody_left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408688
+    m_Key: gamejolt.not_connected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408689
+    m_Key: gamejolt.connected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408690
+    m_Key: gamejolt.signing_in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408691
+    m_Key: gamejolt.sign_in_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602944
+    m_Key: gamejolt.not_configured
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602945
+    m_Key: label.main_menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602946
+    m_Key: label.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602947
+    m_Key: label.previous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602948
+    m_Key: label.quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602949
+    m_Key: label.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602950
+    m_Key: label.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602951
+    m_Key: label.create_account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602952
+    m_Key: label.create
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602953
+    m_Key: label.enter_nickname
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602954
+    m_Key: label.enter_password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602955
+    m_Key: label.enter_username
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602956
+    m_Key: label.login
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602957
+    m_Key: label.return
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602958
+    m_Key: label.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602959
+    m_Key: label.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602960
+    m_Key: label.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602961
+    m_Key: label.fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602962
+    m_Key: label.host
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602963
+    m_Key: label.join
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602964
+    m_Key: label.leaderboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602965
+    m_Key: label.multiplayer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602966
+    m_Key: label.singleplayer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602967
+    m_Key: label.no_matches
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602968
+    m_Key: label.refresh
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602969
+    m_Key: label.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602970
+    m_Key: label.options
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602971
+    m_Key: label.volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602972
+    m_Key: label.resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602973
+    m_Key: label.language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602974
+    m_Key: label.logout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602975
+    m_Key: label.rank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602976
+    m_Key: label.members
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602977
+    m_Key: label.waves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602978
+    m_Key: label.kills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602979
+    m_Key: label.trophies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602980
+    m_Key: label.gj_sign_in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602981
+    m_Key: label.gj_sign_out
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 2301618963949289587
+  references:
+    version: 2
+    RefIds:
+    - rid: 2301618963949289587
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797058913048

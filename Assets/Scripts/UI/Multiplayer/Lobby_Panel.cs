@@ -84,7 +84,7 @@ public class Lobby_Panel : MonoBehaviour
             if (spacesText != null) spacesText.text = string.Empty;
             if (hostText != null) hostText.text = string.Empty;
             if (startButton != null) startButton.gameObject.SetActive(false);
-            SetStatus("Not in a match.");
+            SetStatus(Loc.Get("lobby.not_in_match", "Not in a match."));
             return;
         }
 
@@ -92,7 +92,7 @@ public class Lobby_Panel : MonoBehaviour
 
         int count = session.PlayerCount;
         if (spacesText != null)
-            spacesText.text = string.Format(spacesFormat, count, session.MaxPlayers, session.AvailableSlots);
+            spacesText.text = Loc.Format("lobby.spaces", spacesFormat, count, session.MaxPlayers, session.AvailableSlots);
 
         string localId = Session_Manager.Instance.LocalPlayerId;
         string hostName = "?";
@@ -111,7 +111,7 @@ public class Lobby_Panel : MonoBehaviour
             }
         }
 
-        if (hostText != null) hostText.text = "Host: " + hostName;
+        if (hostText != null) hostText.text = Loc.Format("lobby.host", "Host: {0}", hostName);
 
         bool amHost = session.IsHost;
         if (startButton != null)
@@ -123,8 +123,8 @@ public class Lobby_Panel : MonoBehaviour
 
         if (!busy)
         {
-            if (!amHost) SetStatus("Waiting for the host to start...");
-            else if (count < minPlayersToStart) SetStatus($"Need at least {minPlayersToStart} players to start.");
+            if (!amHost) SetStatus(Loc.Get("lobby.waiting_host", "Waiting for the host to start..."));
+            else if (count < minPlayersToStart) SetStatus(Loc.Format("lobby.need_players", "Need at least {0} players to start.", minPlayersToStart));
             else SetStatus(string.Empty);
         }
     }
@@ -143,7 +143,7 @@ public class Lobby_Panel : MonoBehaviour
         if (busy || Session_Manager.Instance == null || !Session_Manager.Instance.IsHost) return;
 
         busy = true;
-        SetStatus("Starting...");
+        SetStatus(Loc.Get("lobby.starting", "Starting..."));
         Refresh();
 
         try
@@ -155,7 +155,7 @@ public class Lobby_Panel : MonoBehaviour
         {
             Debug.LogException(e);
             busy = false;
-            SetStatus("Could not start the match.");
+            SetStatus(Loc.Get("lobby.start_error", "Could not start the match."));
             Refresh();
         }
     }
@@ -166,7 +166,7 @@ public class Lobby_Panel : MonoBehaviour
         busy = true;
         if (returnButton != null) returnButton.interactable = false;
         if (startButton != null) startButton.interactable = false;
-        SetStatus("Leaving...");
+        SetStatus(Loc.Get("lobby.leaving", "Leaving..."));
 
         // Unsubscribe first so our own leave doesn't trigger "host closed the match".
         OnDisable();

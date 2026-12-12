@@ -109,8 +109,8 @@ public class Spectator_UI : MonoBehaviour
 
         if (spectatingText != null)
         {
-            if (target != null) spectatingText.text = string.Format(spectatingFormat, target.DisplayName);
-            else spectatingText.text = dead && Player_Network.All.Count > 1 ? nobodyLeftMessage : string.Empty;
+            if (target != null) spectatingText.text = Loc.Format("spectate.watching", spectatingFormat, target.DisplayName);
+            else spectatingText.text = dead && Player_Network.All.Count > 1 ? Loc.Get("spectate.nobody_left", nobodyLeftMessage) : string.Empty;
         }
 
         SetButtonsVisible(target != null);
@@ -143,7 +143,7 @@ public class Spectator_UI : MonoBehaviour
 
     private void ShowDeathMessages(int moneyLost)
     {
-        if (youDiedText != null) youDiedText.text = youDiedMessage;
+        if (youDiedText != null) youDiedText.text = Loc.Get("death.you_died", youDiedMessage);
         if (moneyLostText != null) moneyLostText.text = FormatMoney(moneyLost);
 
         if (fadeRoutine != null) StopCoroutine(fadeRoutine);

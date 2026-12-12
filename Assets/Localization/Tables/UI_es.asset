@@ -1,0 +1,394 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_es
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es
+  m_SharedData: {fileID: 11400000, guid: f77749399c3161e4bba72feadda6801e, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1201659904
+    m_Localized: Cargando...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1235214336
+    m_Localized: "Escribe tu usuario y contrase\xF1a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408640
+    m_Localized: "Usuario o contrase\xF1a incorrectos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408641
+    m_Localized: Completa todos los campos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408642
+    m_Localized: El apodo no puede tener comas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408643
+    m_Localized: "Error: el usuario o el apodo ya est\xE1n en uso"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408644
+    m_Localized: Error al cargar la tabla de puntuaciones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408645
+    m_Localized: "Todav\xEDa no hay puntuaciones"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408646
+    m_Localized: "Guardando puntuaci\xF3n..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408647
+    m_Localized: "\xA1Puntuaci\xF3n guardada!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408648
+    m_Localized: "Error al guardar la puntuaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408649
+    m_Localized: 'Jugando como: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408650
+    m_Localized: "El multijugador no est\xE1 configurado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408651
+    m_Localized: "Contrase\xF1a incorrecta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408652
+    m_Localized: Buscando partidas...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408653
+    m_Localized: '{0} partida(s) encontrada(s)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408654
+    m_Localized: No se pudieron cargar las partidas. Pulsa Actualizar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408655
+    m_Localized: "Uni\xE9ndose..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408656
+    m_Localized: 'Jugadores: {0}/{1}  ({2} libres)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408657
+    m_Localized: "No est\xE1s en una partida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408658
+    m_Localized: "Anfitri\xF3n: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408659
+    m_Localized: "Esperando a que el anfitri\xF3n empiece..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408660
+    m_Localized: Se necesitan al menos {0} jugadores para empezar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408661
+    m_Localized: Empezando...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408662
+    m_Localized: No se pudo iniciar la partida.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408663
+    m_Localized: Saliendo...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408664
+    m_Localized: "Contrase\xF1a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408665
+    m_Localized: Abierta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408666
+    m_Localized: Partida de {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408667
+    m_Localized: "M\xE1x. jugadores: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408668
+    m_Localized: Escribe un nombre para la partida.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408669
+    m_Localized: "La contrase\xF1a debe tener entre {0} y {1} caracteres."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408670
+    m_Localized: Creando partida...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408671
+    m_Localized: "No se pudo crear la partida. Revisa tu conexi\xF3n e int\xE9ntalo
+      de nuevo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408672
+    m_Localized: Vida {0} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408673
+    m_Localized: '[E] {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408674
+    m_Localized: " (T\xFA)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408675
+    m_Localized: MUERTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408676
+    m_Localized: INF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408677
+    m_Localized: Arma aleatoria ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408678
+    m_Localized: OLEADA {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408679
+    m_Localized: "OLEADA {0}\n<size=60%>\xA1SE ACERCA UN \xC9LITE!</size>"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408680
+    m_Localized: 'OLEADA {0}
+
+      <size=60%>OLEADA DE JEFE</size>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408681
+    m_Localized: HAS MUERTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408682
+    m_Localized: 'Oleadas superadas: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408683
+    m_Localized: 'Enemigos derrotados: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408684
+    m_Localized: 'Arma: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408685
+    m_Localized: Ninguna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408686
+    m_Localized: 'Observando a: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408687
+    m_Localized: "No quedan compa\xF1eros con vida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408688
+    m_Localized: "Game Jolt: sin iniciar sesi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408689
+    m_Localized: 'Game Jolt: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408690
+    m_Localized: "Iniciando sesi\xF3n en Game Jolt..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408691
+    m_Localized: "No se pudo iniciar sesi\xF3n en Game Jolt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602944
+    m_Localized: "Game Jolt no est\xE1 configurado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602945
+    m_Localized: "Men\xFA principal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602946
+    m_Localized: Siguiente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602947
+    m_Localized: Anterior
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602948
+    m_Localized: Salir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602949
+    m_Localized: Continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602950
+    m_Localized: Reintentar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602951
+    m_Localized: Crear cuenta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602952
+    m_Localized: Crear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602953
+    m_Localized: Escribe tu apodo...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602954
+    m_Localized: "Escribe tu contrase\xF1a..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602955
+    m_Localized: Escribe tu usuario...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602956
+    m_Localized: "Iniciar sesi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602957
+    m_Localized: Volver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602958
+    m_Localized: "Atr\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602959
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602960
+    m_Localized: Confirmar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602961
+    m_Localized: Pantalla completa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602962
+    m_Localized: Crear partida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602963
+    m_Localized: Unirse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602964
+    m_Localized: "Clasificaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602965
+    m_Localized: Multijugador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602966
+    m_Localized: Un jugador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602967
+    m_Localized: No se encontraron partidas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602968
+    m_Localized: Actualizar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602969
+    m_Localized: Empezar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602970
+    m_Localized: Opciones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602971
+    m_Localized: Volumen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602972
+    m_Localized: "Resoluci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602973
+    m_Localized: Idioma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602974
+    m_Localized: "Cerrar sesi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602975
+    m_Localized: 'Puesto:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602976
+    m_Localized: 'Integrantes:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602977
+    m_Localized: 'Oleadas:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602978
+    m_Localized: 'Bajas:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602979
+    m_Localized: Trofeos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602980
+    m_Localized: Entrar con Game Jolt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602981
+    m_Localized: Salir de Game Jolt
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

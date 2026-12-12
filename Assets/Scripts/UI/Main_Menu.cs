@@ -123,7 +123,7 @@ public class Main_Menu : MonoBehaviour
         ShowPanel(multiplayerPanel);
 
         if (playerNameText != null)
-            playerNameText.text = string.Format(playerNameFormat, Account_Session._nickname);
+            playerNameText.text = Loc.Format("menu.playing_as", playerNameFormat, Account_Session._nickname);
 
         if (multiplayerMessageText != null)
             multiplayerMessageText.text = message ?? string.Empty;
@@ -131,7 +131,7 @@ public class Main_Menu : MonoBehaviour
         if (Session_Manager.Instance == null)
         {
             Debug.LogError("Main_Menu: no Session_Manager in the scene (add it next to the NetworkManager).");
-            if (multiplayerMessageText != null) multiplayerMessageText.text = "Multiplayer is not set up.";
+            if (multiplayerMessageText != null) multiplayerMessageText.text = Loc.Get("menu.mp_not_setup", "Multiplayer is not set up.");
         }
     }
 

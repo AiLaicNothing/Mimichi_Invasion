@@ -43,14 +43,12 @@ public class Wave_UI : MonoBehaviour
 
     private void ShowWave(int wave, Wave_Manager.WaveType type)
     {
-        string format = type switch
+        waveText.text = type switch
         {
-            Wave_Manager.WaveType.Elite => eliteFormat,
-            Wave_Manager.WaveType.Boss => bossFormat,
-            _ => normalFormat
+            Wave_Manager.WaveType.Elite => Loc.Format("wave.elite", eliteFormat, wave),
+            Wave_Manager.WaveType.Boss => Loc.Format("wave.boss", bossFormat, wave),
+            _ => Loc.Format("wave.normal", normalFormat, wave)
         };
-
-        waveText.text = string.Format(format, wave);
 
         if (routine != null) StopCoroutine(routine);
         routine = StartCoroutine(Banner());

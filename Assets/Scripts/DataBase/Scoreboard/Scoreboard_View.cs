@@ -36,14 +36,14 @@ public class Scoreboard_View : MonoBehaviour
     private void OnSingleplayerButtonClicked()
     {
         ClearRows();
-        messageText.text = "Loading...";
+        messageText.text = Loc.Get("common.loading", "Loading...");
         controller.GetScoreboard(0, OnCallback);
     }
 
     private void OnMultiplayerButtonClicked()
     {
         ClearRows();
-        messageText.text = "Loading...";
+        messageText.text = Loc.Get("common.loading", "Loading...");
         controller.GetScoreboard(1, OnCallback);
     }
 
@@ -51,13 +51,13 @@ public class Scoreboard_View : MonoBehaviour
     {
         if (result == null)
         {
-            messageText.text = "Error loading the scoreboard";
+            messageText.text = Loc.Get("scoreboard.error", "Error loading the scoreboard");
             return;
         }
 
         if (result.data.Length == 0)
         {
-            messageText.text = "No scores yet";
+            messageText.text = Loc.Get("scoreboard.empty", "No scores yet");
             return;
         }
 

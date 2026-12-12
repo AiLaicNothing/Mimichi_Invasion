@@ -67,7 +67,7 @@ public class InsertScore_View : MonoBehaviour
             }
         }
 
-        if (messageText != null) messageText.text = "Saving score...";
+        if (messageText != null) messageText.text = Loc.Get("score.saving", "Saving score...");
 
         controller.SendRequest(waves, kills, mode, players, OnCallback);
     }
@@ -78,11 +78,11 @@ public class InsertScore_View : MonoBehaviour
 
         if (success)
         {
-            messageText.text = "Score saved!";
+            messageText.text = Loc.Get("score.saved", "Score saved!");
         }
         else
         {
-            messageText.text = "Error saving score";
+            messageText.text = Loc.Get("score.error", "Error saving score");
         }
     }
 

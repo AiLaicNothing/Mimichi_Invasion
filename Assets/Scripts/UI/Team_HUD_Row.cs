@@ -91,7 +91,7 @@ public class Team_HUD_Row : MonoBehaviour
 
         if (nameText != null)
         {
-            nameText.text = Player.DisplayName + (Player.IsLocal ? localSuffix : string.Empty);
+            nameText.text = Player.DisplayName + (Player.IsLocal ? Loc.Get("hud.you_suffix", localSuffix) : string.Empty);
             nameText.color = dead ? deadColor : nameColor;
         }
 
@@ -100,7 +100,7 @@ public class Team_HUD_Row : MonoBehaviour
 
         if (hpText != null)
         {
-            hpText.text = dead ? deadText : string.Format(hpFormat, Mathf.CeilToInt(cur), Mathf.CeilToInt(max));
+            hpText.text = dead ? Loc.Get("hud.dead", deadText) : string.Format(hpFormat, Mathf.CeilToInt(cur), Mathf.CeilToInt(max));
             hpText.color = dead ? deadColor : nameColor;
         }
 

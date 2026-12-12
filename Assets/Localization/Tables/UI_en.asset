@@ -1,0 +1,395 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: f77749399c3161e4bba72feadda6801e, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1201659904
+    m_Localized: Loading...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1235214336
+    m_Localized: Write your username and password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408640
+    m_Localized: Wrong username or password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408641
+    m_Localized: Fill all the fields
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408642
+    m_Localized: The nickname can't have commas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408643
+    m_Localized: 'Error: the username or nickname is already used'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408644
+    m_Localized: Error loading the scoreboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408645
+    m_Localized: No scores yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408646
+    m_Localized: Saving score...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408647
+    m_Localized: Score saved!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408648
+    m_Localized: Error saving score
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408649
+    m_Localized: 'Playing as: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408650
+    m_Localized: Multiplayer is not set up.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408651
+    m_Localized: Wrong password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408652
+    m_Localized: Searching matches...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408653
+    m_Localized: '{0} match(es) found'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408654
+    m_Localized: Could not load matches. Try Refresh.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408655
+    m_Localized: Joining...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408656
+    m_Localized: 'Players: {0}/{1}  ({2} free)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408657
+    m_Localized: Not in a match.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408658
+    m_Localized: 'Host: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408659
+    m_Localized: Waiting for the host to start...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408660
+    m_Localized: Need at least {0} players to start.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408661
+    m_Localized: Starting...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408662
+    m_Localized: Could not start the match.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408663
+    m_Localized: Leaving...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408664
+    m_Localized: Password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408665
+    m_Localized: Open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408666
+    m_Localized: '{0}''s match'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408667
+    m_Localized: 'Max players: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408668
+    m_Localized: Write a name for the match.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408669
+    m_Localized: Password must be {0}-{1} characters.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408670
+    m_Localized: Creating match...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408671
+    m_Localized: Could not create the match. Check your connection and try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408672
+    m_Localized: HP {0} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408673
+    m_Localized: '[E] {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408674
+    m_Localized: ' (You)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408675
+    m_Localized: DEAD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408676
+    m_Localized: INF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408677
+    m_Localized: Random weapon ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408678
+    m_Localized: WAVE {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408679
+    m_Localized: 'WAVE {0}
+
+      <size=60%>ELITE INCOMING</size>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408680
+    m_Localized: 'WAVE {0}
+
+      <size=60%>BOSS WAVE</size>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408681
+    m_Localized: YOU DIED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408682
+    m_Localized: 'Waves survived: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408683
+    m_Localized: 'Enemies defeated: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408684
+    m_Localized: 'Weapon: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408685
+    m_Localized: None
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408686
+    m_Localized: 'Spectating: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408687
+    m_Localized: No teammates left alive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408688
+    m_Localized: 'Game Jolt: not signed in'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408689
+    m_Localized: 'Game Jolt: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408690
+    m_Localized: Signing in to Game Jolt...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1239408691
+    m_Localized: Could not sign in to Game Jolt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602944
+    m_Localized: Game Jolt is not configured
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602945
+    m_Localized: Main Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602946
+    m_Localized: Next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602947
+    m_Localized: Previous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602948
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602949
+    m_Localized: Resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602950
+    m_Localized: Retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602951
+    m_Localized: Create Account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602952
+    m_Localized: Create
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602953
+    m_Localized: Enter nickname...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602954
+    m_Localized: Enter password...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602955
+    m_Localized: Enter username...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602956
+    m_Localized: Login
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602957
+    m_Localized: Return
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602958
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602959
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602960
+    m_Localized: Confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602961
+    m_Localized: Fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602962
+    m_Localized: Host
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602963
+    m_Localized: Join
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602964
+    m_Localized: Leaderboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602965
+    m_Localized: Multiplayer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602966
+    m_Localized: Singleplayer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602967
+    m_Localized: No matches found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602968
+    m_Localized: Refresh
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602969
+    m_Localized: Start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602970
+    m_Localized: Options
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602971
+    m_Localized: Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602972
+    m_Localized: Resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602973
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602974
+    m_Localized: Log Out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602975
+    m_Localized: 'Rank:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602976
+    m_Localized: 'Members:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602977
+    m_Localized: 'Waves:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602978
+    m_Localized: 'Kills:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602979
+    m_Localized: Trophies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602980
+    m_Localized: Sign in with Game Jolt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1243602981
+    m_Localized: Sign out of Game Jolt
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -33,7 +33,7 @@ public class Session_Row : MonoBehaviour
         int players = info.MaxPlayers - info.AvailableSlots;
         if (nameText != null) nameText.text = info.Name;
         if (playersText != null) playersText.text = $"{players}/{info.MaxPlayers}";
-        if (passwordText != null) passwordText.text = info.HasPassword ? "Password" : "Open";
+        if (passwordText != null) passwordText.text = info.HasPassword ? Loc.Get("session.password", "Password") : Loc.Get("session.open", "Open");
         if (lockIcon != null) lockIcon.SetActive(info.HasPassword);
 
         Button button = GetComponent<Button>();

@@ -91,7 +91,7 @@ public class Weapon_UI : MonoBehaviour
             return;
         }
 
-        string reserve = current.Data.infiniteAmmo ? infiniteReserveText : current.ReserveAmmo.ToString();
+        string reserve = current.Data.infiniteAmmo ? Loc.Get("hud.infinite", infiniteReserveText) : current.ReserveAmmo.ToString();
         ammoText.text = string.Format(ammoFormat, current.CurrentAmmo, reserve);
         ammoText.color = current.CurrentAmmo <= 0 ? emptyColor : normalColor;
     }

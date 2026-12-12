@@ -42,12 +42,12 @@ public class Login_View : MonoBehaviour
 
         if (username.Length == 0 || password.Length == 0)
         {
-            messageText.text = "Write your username and password";
+            messageText.text = Loc.Get("login.fill_fields", "Write your username and password");
             return;
         }
 
         loginButton.interactable = false;
-        messageText.text = "Loading...";
+        messageText.text = Loc.Get("common.loading", "Loading...");
 
         controller.SendRequest(username, password, OnCallback);
     }
@@ -64,7 +64,7 @@ public class Login_View : MonoBehaviour
         }
         else
         {
-            messageText.text = "Wrong username or password";
+            messageText.text = Loc.Get("login.wrong_credentials", "Wrong username or password");
             loginButton.interactable = true;
         }
     }

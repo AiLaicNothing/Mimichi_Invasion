@@ -57,7 +57,7 @@ public class Host_Panel : MonoBehaviour
     {
         // Fresh form every time the panel opens.
         if (matchNameInput != null && Session_Manager.Instance != null)
-            matchNameInput.text = Session_Manager.Instance.PlayerName + "'s match";
+            matchNameInput.text = Loc.Format("host.default_name", "{0}'s match", Session_Manager.Instance.PlayerName);
         if (passwordToggle != null) passwordToggle.isOn = false;
         if (passwordInput != null) passwordInput.text = string.Empty;
 
@@ -79,7 +79,7 @@ public class Host_Panel : MonoBehaviour
 
     private void RefreshMaxPlayersText()
     {
-        if (maxPlayersText != null) maxPlayersText.text = string.Format(maxPlayersFormat, MaxPlayers);
+        if (maxPlayersText != null) maxPlayersText.text = Loc.Format("host.max_players", maxPlayersFormat, MaxPlayers);
     }
 
     private int MaxPlayers => maxPlayersSlider != null
@@ -93,7 +93,7 @@ public class Host_Panel : MonoBehaviour
         string matchName = matchNameInput != null ? matchNameInput.text.Trim() : string.Empty;
         if (string.IsNullOrEmpty(matchName))
         {
-            SetStatus("Write a name for the match.");
+            SetStatus(Loc.Get("host.need_name", "Write a name for the match."));
             return;
         }
 
@@ -103,12 +103,12 @@ public class Host_Panel : MonoBehaviour
                             password.Length < Session_Manager.MinPasswordLength ||
                             password.Length > Session_Manager.MaxPasswordLength))
         {
-            SetStatus($"Password must be {Session_Manager.MinPasswordLength}-{Session_Manager.MaxPasswordLength} characters.");
+            SetStatus(Loc.Format("host.password_length", "Password must be {0}-{1} characters.", Session_Manager.MinPasswordLength, Session_Manager.MaxPasswordLength));
             return;
         }
 
         SetBusy(true);
-        SetStatus("Creating match...");
+        SetStatus(Loc.Get("host.creating", "Creating match..."));
 
         try
         {
@@ -118,7 +118,7 @@ public class Host_Panel : MonoBehaviour
         catch (Exception e)
         {
             Debug.LogException(e);
-            SetStatus("Could not create the match. Check your connection and try again.");
+            SetStatus(Loc.Get("host.create_error", "Could not create the match. Check your connection and try again."));
         }
         finally
         {

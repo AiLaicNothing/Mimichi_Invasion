@@ -15,5 +15,7 @@ EditorBuildSettings:
     path: Assets/Scenes/Game_World.unity
     guid: 986e9853f77e9e4428da336b75af03e0
   m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: 79698e22fdcf5c643bcff3f7b1f65267, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.localization.settings: {fileID: 11400000, guid: f03d538a658859f41a824fcdab08c1c4, type: 2}
   m_UseUCBPForAssetBundles: 0

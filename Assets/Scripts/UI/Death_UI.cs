@@ -122,14 +122,14 @@ public class Death_UI : MonoBehaviour
         int reached = waves != null ? waves.CurrentWave : 0;
         int kills = waves != null ? waves.EnemiesKilled : 0;
 
-        if (wavesText != null) wavesText.text = string.Format(wavesFormat, survived, reached);
-        if (killsText != null) killsText.text = string.Format(killsFormat, kills);
+        if (wavesText != null) wavesText.text = Loc.Format("death.waves", wavesFormat, survived, reached);
+        if (killsText != null) killsText.text = Loc.Format("death.kills", killsFormat, kills);
 
-        string weaponName = noWeaponText;
+        string weaponName = Loc.Get("death.no_weapon", noWeaponText);
         if (weapon != null && weapon.Data != null)
             weaponName = string.IsNullOrEmpty(weapon.Data._name) ? weapon.Data.name : weapon.Data._name;
 
-        if (weaponText != null) weaponText.text = string.Format(weaponFormat, weaponName);
+        if (weaponText != null) weaponText.text = Loc.Format("death.weapon", weaponFormat, weaponName);
 
         if (weaponIcon != null)
         {

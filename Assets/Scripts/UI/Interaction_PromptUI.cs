@@ -33,6 +33,6 @@ public class Interaction_PromptUI : MonoBehaviour
         bool show = !string.IsNullOrEmpty(prompt);
         if (promptRoot != null && promptRoot.activeSelf != show) promptRoot.SetActive(show);
 
-        if (show) promptText.text = string.Format(format, prompt);
+        if (show) promptText.text = Loc.Format("hud.interact", format, prompt);
     }
 }

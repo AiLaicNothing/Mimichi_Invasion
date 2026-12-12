@@ -77,7 +77,7 @@ public class Join_Panel : MonoBehaviour
         nextRefreshTime = Time.unscaledTime + refreshCooldown;
 
         SetBusy(true);
-        SetStatus("Searching matches...");
+        SetStatus(Loc.Get("join.searching", "Searching matches..."));
 
         try
         {
@@ -85,13 +85,13 @@ public class Join_Panel : MonoBehaviour
             if (this == null || !isActiveAndEnabled) return; // panel closed while waiting
 
             BuildList(sessions);
-            SetStatus(message ?? (sessions.Count == 0 ? string.Empty : $"{sessions.Count} match(es) found"));
+            SetStatus(message ?? (sessions.Count == 0 ? string.Empty : Loc.Format("join.found", "{0} match(es) found", sessions.Count)));
         }
         catch (Exception e)
         {
             Debug.LogException(e);
             BuildList(null);
-            SetStatus("Could not load matches. Try Refresh.");
+            SetStatus(Loc.Get("join.load_error", "Could not load matches. Try Refresh."));
         }
         finally
         {
@@ -173,7 +173,7 @@ public class Join_Panel : MonoBehaviour
         // Passwords are 8..64 chars, so anything else can't be right: no need to ask the service.
         if (password.Length < Session_Manager.MinPasswordLength || password.Length > Session_Manager.MaxPasswordLength)
         {
-            SetPasswordError(wrongPasswordMessage);
+            SetPasswordError(Loc.Get("join.wrong_password", wrongPasswordMessage));
             return;
         }
 
@@ -186,7 +186,7 @@ public class Join_Panel : MonoBehaviour
 
         string sessionId = selected.Info.Id;
         SetBusy(true);
-        SetStatus("Joining...");
+        SetStatus(Loc.Get("join.joining", "Joining..."));
         SetPasswordError(string.Empty);
 
         bool refreshAfter = false;
@@ -201,7 +201,7 @@ public class Join_Panel : MonoBehaviour
             if (password != null && Session_Manager.IsWrongPassword(e))
             {
                 // Keep the popup open so they can try again.
-                SetPasswordError(wrongPasswordMessage);
+                SetPasswordError(Loc.Get("join.wrong_password", wrongPasswordMessage));
                 SetStatus(string.Empty);
                 if (passwordInput != null)
                 {

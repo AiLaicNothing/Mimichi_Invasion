@@ -79,7 +79,7 @@ public class Weapon_Crate : NetworkBehaviour, IInteractable, IPickupGate
 
     // ------------------------------------------------------------------ IInteractable (the crate)
 
-    public string GetPrompt(GameObject interactor) => $"Random weapon ({cost})";
+    public string GetPrompt(GameObject interactor) => Loc.Format("prompt.random_weapon", "Random weapon ({0})", cost);
 
     public bool CanInteract(GameObject interactor) => State == CrateState.Idle && !purchasePending;
 
